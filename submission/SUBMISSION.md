@@ -39,6 +39,7 @@
 
 | 항목 | 파일 | 설명 |
 |---|---|---|
+| **소스 코드 저장소** | https://github.com/atozuser0224/pulseroute | 공개 저장소 (`master`, 개인정보·시크릿 제외) |
 | **실제 작동 데모 영상** | [`submission/pulseroute_final_demo.mp4`](pulseroute_final_demo.mp4) | 100% 가상 데이터(`김민준`)·순수 실제 앱 화면(자막/가짜 배너 없음). AI 대기 시간만 컷 편집. `SILENT` → `NO_CHANGE` → `ACTION_PROPOSED`(diff 모달 `확정하기`) → 내일 새 약속 자동 추가 → `HOLD` 근거대화/답장초안 → 직접 채팅 질의 답변 → 경로·플러그인·설정 탭. |
 | **합성 시나리오 trace 6건** | [`submission/evidence/`](evidence/README.md) | `ACTION_PROPOSED` 승인, `SILENT`, `NO_CHANGE`, `HOLD`, 거절(`REJECTED`) → 프로필 B 재제안 trace 원문 |
 | **브라우저 시뮬레이션 보고서** | [`docs/SIMULATION_REPORT_2026-12-20.md`](../docs/SIMULATION_REPORT_2026-12-20.md) | 20개 사용자 시나리오 · 스크린샷 29장 |
