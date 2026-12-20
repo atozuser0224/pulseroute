@@ -1,0 +1,44 @@
+[
+  {
+    "id": "blk_meeting",
+    "date": "2026-12-14",
+    "title": "프로젝트 미팅",
+    "start_time": "2026-12-14T17:00:00",
+    "end_time": "2026-12-14T18:20:00",
+    "flexibility": "HARD",
+    "location_name": "대학 캠퍼스",
+    "lat": 36.8336,
+    "lng": 127.1792,
+    "status": "CONFIRMED",
+    "related_room": "캡스톤 팀방",
+    "updated_at": "2026-12-14T09:00:00"
+  },
+  {
+    "id": "blk_dinner",
+    "date": "2026-12-14",
+    "title": "저녁 약속",
+    "start_time": "2026-12-14T19:00:00",
+    "end_time": "2026-12-14T20:30:00",
+    "flexibility": "HARD",
+    "location_name": "천안역",
+    "lat": 36.8100,
+    "lng": 127.1465,
+    "status": "CONFIRMED",
+    "related_room": "민수",
+    "updated_at": "2026-12-14T09:00:00"
+  },
+  {
+    "id": "blk_workout",
+    "date": "2026-12-14",
+    "title": "헬스장 운동",
+    "start_time": "2026-12-14T21:00:00",
+    "end_time": "2026-12-14T22:00:00",
+    "flexibility": "SOFT",
+    "location_name": "집 앞 헬스장",
+    "lat": 36.8280,
+    "lng": 127.1420,
+    "status": "CONFIRMED",
+    "related_room": "",
+    "updated_at": "2026-12-14T09:00:00"
+  }
+]

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="phone_agent"
+        android:enabled="true"
+        android:icon="@drawable/ic_pulseroute"
+        android:shortcutShortLabel="@string/freefall_shortcut_short"
+        android:shortcutLongLabel="@string/freefall_shortcut_long"
+        android:shortcutDisabledMessage="@string/freefall_shortcut_disabled">
+        <intent
+            android:action="com.pulseroute.app.OPEN_PHONE_AGENT"
+            android:targetPackage="com.pulseroute.app"
+            android:targetClass="com.pulseroute.app.MainActivity" />
+    </shortcut>
+</shortcuts>

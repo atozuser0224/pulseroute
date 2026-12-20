@@ -1,0 +1,14 @@
+.venv/
+.git/
+.gitignore
+__pycache__/
+*.pyc
+*.pyo
+.env
+pulseroute.db
+pulseroute.db-*
+traces/
+android-app/
+android-collector/
+*.png
+map-shot.png

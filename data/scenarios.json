@@ -1,0 +1,94 @@
+[
+  {
+    "id": "scn_1_reschedule",
+    "number": "01",
+    "title": "장소 변경 + 동선 재계산",
+    "description": "천안역 저녁 약속이 신부동 터미널로 바뀌며 대중교통 기준 +20분 지연 및 후속 운동 재배치 제안",
+    "expected_decision": "ACTION_PROPOSED",
+    "notifications": [
+      {
+        "package_name": "com.kakao.talk",
+        "room_title": "민수",
+        "sender": "민수",
+        "text": "야 오늘 7시 저녁 약속 천안역 말고 신부동 터미널 앞 식당으로 바꿀 수 있어? 거기 예약 잡아뒀어!",
+        "timestamp": "2026-12-14T12:15:00"
+      }
+    ]
+  },
+  {
+    "id": "scn_2_silent_noise",
+    "number": "02",
+    "title": "단톡방 빈말 · 남들 약속 무시",
+    "description": "타인 간 대화 및 빈말 약속을 감지하고 개입 없이 SILENT로 기록",
+    "expected_decision": "SILENT",
+    "notifications": [
+      {
+        "package_name": "com.kakao.talk",
+        "room_title": "동기 단톡방",
+        "sender": "지훈",
+        "text": "언제 밥 한번 먹자 ㅋㅋ 아 영수야 너 내일 6시에 강남에서 보기로 했지?",
+        "timestamp": "2026-12-14T12:40:00"
+      }
+    ]
+  },
+  {
+    "id": "scn_3_duplicate",
+    "number": "03",
+    "title": "중복 확인 알림 무시",
+    "description": "이미 시간표에 반영된 천안역 19:00 약속 재확인 메시지를 NO_CHANGE로 처리",
+    "expected_decision": "NO_CHANGE",
+    "notifications": [
+      {
+        "package_name": "com.kakao.talk",
+        "room_title": "민수",
+        "sender": "민수",
+        "text": "오늘 7시에 천안역 저녁 약속 잊지 않았지? 이따 7시에 봐!",
+        "timestamp": "2026-12-14T13:10:00"
+      }
+    ]
+  },
+  {
+    "id": "scn_4_hold_missing",
+    "number": "04",
+    "title": "정보 부족 보류 (HOLD)",
+    "description": "시간·장소가 불명확한 약속 요청에 대해 일정 변경 없이 확인 질문 초안만 작성",
+    "expected_decision": "HOLD",
+    "notifications": [
+      {
+        "package_name": "com.samsung.android.messaging",
+        "room_title": "수진",
+        "sender": "수진",
+        "text": "내일 저녁에 시간 돼? 잠깐 보자",
+        "timestamp": "2026-12-14T14:05:00"
+      }
+    ]
+  },
+  {
+    "id": "scn_5_reject_and_personalize",
+    "number": "05",
+    "title": "거절 이력 반영 & 프로필 B 재계산",
+    "description": "프로필 A 제안을 거절하고 프로필 B(택시 허용 · 버퍼 5분)로 전환해 19:00 정시 도착 분기 검증",
+    "expected_decision": "ACTION_PROPOSED",
+    "notifications": [
+      {
+        "package_name": "com.kakao.talk",
+        "room_title": "민수",
+        "sender": "민수",
+        "text": "야 오늘 7시 저녁 약속 천안역 말고 신부동 터미널 앞 식당으로 바꿀 수 있어? 거기 예약 잡아뒀어!",
+        "timestamp": "2026-12-14T14:30:00"
+      }
+    ],
+    "steps": {
+      "initial_profile": "profile_a",
+      "reject_reason": "운동은 9시 고정으로 가고 싶고, 7시 정시에 맞추고 싶어",
+      "switch_profile": "profile_b",
+      "replay_notification": {
+        "package_name": "com.kakao.talk",
+        "room_title": "민수",
+        "sender": "민수",
+        "text": "그럼 신부동 터미널 7시 정시로 맞출 수 있겠어?",
+        "timestamp": "2026-12-14T14:32:00"
+      }
+    }
+  }
+]

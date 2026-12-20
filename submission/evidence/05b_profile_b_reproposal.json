@@ -1,0 +1,1521 @@
+{
+  "decision_id": "dec_fadd7fc568",
+  "created_at": "2026-12-15T17:42:56",
+  "notification": {
+    "id": "ntf_6ab22a8464",
+    "package_name": "com.kakao.talk",
+    "room_title": "민수",
+    "sender": "민수",
+    "text": "그럼 신부동 터미널 7시 정시로 맞출 수 있겠어?",
+    "timestamp": "2026-12-14T14:32:00",
+    "processed": false
+  },
+  "profile": {
+    "profile_id": "profile_b",
+    "name": "B. 택시 허용 · 시간 엄수",
+    "preferred_transport": "TAXI_ALLOWED",
+    "buffer_minutes": 5,
+    "protect_workout_same_day": false,
+    "tone": "polite",
+    "is_active": true
+  },
+  "tool_calls": [
+    {
+      "tool": "get_user_profile",
+      "input": {},
+      "output": {
+        "profile_id": "profile_b",
+        "name": "B. 택시 허용 · 시간 엄수",
+        "preferred_transport": "TAXI_ALLOWED",
+        "buffer_minutes": 5,
+        "protect_workout_same_day": false,
+        "tone": "polite",
+        "is_active": true
+      },
+      "duration_ms": 0
+    },
+    {
+      "tool": "get_current_schedule",
+      "input": {
+        "date": "2026-12-14"
+      },
+      "output": {
+        "date": "2026-12-14",
+        "count": 0,
+        "blocks": []
+      },
+      "duration_ms": 0
+    },
+    {
+      "tool": "get_action_history",
+      "input": {
+        "limit": 10
+      },
+      "output": {
+        "count": 1,
+        "actions": [
+          {
+            "id": "act_f0edbc4cf4",
+            "decision_id": "dec_13309a09fb",
+            "action": "REJECTED",
+            "user_feedback": "운동은 9시 고정으로 가고 싶고, 7시 정시에 맞추고 싶어",
+            "created_at": "2026-12-15T17:42:30",
+            "decision_type": "ACTION_PROPOSED",
+            "diff_summary": "저녁 약속: 19:00~20:30 천안역 → 19:20~20:50 신부동 터미널 앞 식당 (20분 지연, 상태 DELAYED). 이동 블록 신규 배치: 18:20~18:55 대학 캠퍼스 → 신부동 터미널 앞 식당(35분, TENTATIVE). 헬스장 운동: 21:00~22:00 → 21:30~22:30 (SOFT 30분 이동). requires_approval=true 로 사용자 승인 대기.",
+            "reject_reason": "운동은 9시 고정으로 가고 싶고, 7시 정시에 맞추고 싶어"
+          }
+        ]
+      },
+      "duration_ms": 0
+    },
+    {
+      "tool": "get_conversation_history",
+      "input": {
+        "limit": 15
+      },
+      "output": {
+        "room_title": "",
+        "notifications": [
+          {
+            "id": "ntf_0b217e6f32",
+            "package_name": "com.kakao.talk",
+            "room_title": "민수",
+            "sender": "민수",
+            "text": "야 오늘 7시 저녁 약속 천안역 말고 신부동 터미널 앞 식당으로 바꿀 수 있어? 거기 예약 잡아뒀어!",
+            "timestamp": "2026-12-15T14:30:00",
+            "processed": true
+          },
+          {
+            "id": "ntf_6ab22a8464",
+            "package_name": "com.kakao.talk",
+            "room_title": "민수",
+            "sender": "민수",
+            "text": "그럼 신부동 터미널 7시 정시로 맞출 수 있겠어?",
+            "timestamp": "2026-12-14T14:32:00",
+            "processed": false
+          }
+        ],
+        "chat_messages": [
+          {
+            "id": "msg_e3419a97ef",
+            "role": "system_event",
+            "content": "초기 시간표 로드 완료 · 알림 대기 중",
+            "tool_events": [],
+            "attached_decision_id": null,
+            "created_at": "2026-12-15T17:42:10"
+          },
+          {
+            "id": "msg_3ee9308968",
+            "role": "system_event",
+            "content": "14:30 알림 수신 · 민수",
+            "tool_events": [],
+            "attached_decision_id": null,
+            "created_at": "2026-12-15T17:42:30"
+          },
+          {
+            "id": "msg_c8042e1861",
+            "role": "assistant",
+            "content": "민수님한테서 일정 관련 알림이 왔어요.\n\n---\n\n저녁 약속: 19:00~20:30 천안역 → 19:20~20:50 신부동 터미널 앞 식당 (20분 지연, 상태 DELAYED). 이동 블록 신규 배치: 18:20~18:55 대학 캠퍼스 → 신부동 터미널 앞 식당(35분, TENTATIVE). 헬스장 운동: 21:00~22:00 → 21:30~22:30 (SOFT 30분 이동). requires_approval=true 로 사용자 승인 대기.\n\n---\n\n혹시 그 앞의 **프로젝트 미팅**(17:00~18:20)은 제시간에 끝날 것 같나요, 아니면 몇 시간 정도 더 길어질 수도 있나요?",
+            "tool_events": [
+              {
+                "tool": "get_user_profile",
+                "input": {},
+                "output": {
+                  "profile_id": "profile_a",
+                  "name": "A. 대중교통 · 여유형",
+                  "preferred_transport": "TRANSIT",
+                  "buffer_minutes": 20,
+                  "protect_workout_same_day": true,
+                  "tone": "casual",
+                  "is_active": true
+                },
+                "duration_ms": 0
+              },
+              {
+                "tool": "get_current_schedule",
+                "input": {
+                  "date": "2026-12-15"
+                },
+                "output": {
+                  "date": "2026-12-15",
+                  "count": 3,
+                  "blocks": [
+                    {
+                      "id": "blk_meeting",
+                      "date": "2026-12-15",
+                      "title": "프로젝트 미팅",
+                      "start_time": "2026-12-15T17:00:00",
+                      "end_time": "2026-12-15T18:20:00",
+                      "flexibility": "HARD",
+                      "location_name": "대학 캠퍼스",
+                      "lat": 36.8336,
+                      "lng": 127.1792,
+                      "status": "CONFIRMED",
+                      "related_room": "캡스톤 팀방",
+                      "updated_at": "2026-12-15T17:42:10"
+                    },
+                    {
+                      "id": "blk_dinner",
+                      "date": "2026-12-15",
+                      "title": "저녁 약속",
+                      "start_time": "2026-12-15T19:00:00",
+                      "end_time": "2026-12-15T20:30:00",
+                      "flexibility": "HARD",
+                      "location_name": "천안역",
+                      "lat": 36.81,
+                      "lng": 127.1465,
+                      "status": "CONFIRMED",
+                      "related_room": "민수",
+                      "updated_at": "2026-12-15T17:42:10"
+                    },
+                    {
+                      "id": "blk_workout",
+                      "date": "2026-12-15",
+                      "title": "헬스장 운동",
+                      "start_time": "2026-12-15T21:00:00",
+                      "end_time": "2026-12-15T22:00:00",
+                      "flexibility": "SOFT",
+                      "location_name": "집 앞 헬스장",
+                      "lat": 36.828,
+                      "lng": 127.142,
+                      "status": "CONFIRMED",
+                      "related_room": "",
+                      "updated_at": "2026-12-15T17:42:10"
+                    }
+                  ]
+                },
+                "duration_ms": 0
+              },
+              {
+                "tool": "get_action_history",
+                "input": {
+                  "limit": 10
+                },
+                "output": {
+                  "count": 0,
+                  "actions": []
+                },
+                "duration_ms": 0
+              },
+              {
+                "tool": "calculate_naver_route",
+                "input": {
+                  "origin": "대학 캠퍼스",
+                  "destination": "신부동 터미널",
+                  "mode": "TRANSIT"
+                },
+                "output": {
+                  "origin": "대학 캠퍼스",
+                  "destination": "신부동 터미널",
+                  "origin_coord": {
+                    "lat": 36.8336,
+                    "lng": 127.1792
+                  },
+                  "dest_coord": {
+                    "lat": 36.8195,
+                    "lng": 127.1565
+                  },
+                  "duration_minutes": 35,
+                  "distance_km": 3.6,
+                  "mode": "TRANSIT",
+                  "source": "mock",
+                  "summary": "대학 캠퍼스 → 신부동 터미널 · 대중교통 35분 (3.6km)",
+                  "path": [
+                    [
+                      36.8336,
+                      127.1792
+                    ],
+                    [
+                      36.8195,
+                      127.1565
+                    ]
+                  ],
+                  "taxi_fare": 0,
+                  "toll_fare": 0,
+                  "guide_steps": [],
+                  "transit_schedule": {
+                    "boarding_stop": "대학 캠퍼스 정류장",
+                    "alighting_stop": "신부동 터미널 정류장",
+                    "bus_numbers": [
+                      "2번",
+                      "20번"
+                    ],
+                    "headway_min": 10,
+                    "next_bus_in_min": 10,
+                    "next_bus_at": "17:52",
+                    "following_bus_at": "18:02",
+                    "recommended_departure_at": "17:49",
+                    "estimated_arrival_at": "18:27"
+                  }
+                },
+                "duration_ms": 0
+              },
+              {
+                "tool": "calculate_naver_route",
+                "input": {
+                  "origin": "신부동 터미널",
+                  "destination": "집 앞 헬스장",
+                  "mode": "TRANSIT"
+                },
+                "output": {
+                  "origin": "신부동 터미널",
+                  "destination": "집 앞 헬스장",
+                  "origin_coord": {
+                    "lat": 36.8195,
+                    "lng": 127.1565
+                  },
+                  "dest_coord": {
+                    "lat": 36.828,
+                    "lng": 127.142
+                  },
+                  "duration_minutes": 18,
+                  "distance_km": 2.1,
+                  "mode": "TRANSIT",
+                  "source": "mock",
+                  "summary": "신부동 터미널 → 집 앞 헬스장 · 대중교통 18분 (2.1km)",
+                  "path": [
+                    [
+                      36.8195,
+                      127.1565
+                    ],
+                    [
+                      36.828,
+                      127.142
+                    ]
+                  ],
+                  "taxi_fare": 0,
+                  "toll_fare": 0,
+                  "guide_steps": [],
+                  "transit_schedule": {
+                    "boarding_stop": "신부동 터미널 정류장",
+                    "alighting_stop": "집 앞 헬스장 정류장",
+                    "bus_numbers": [
+                      "11번",
+                      "14번"
+                    ],
+                    "headway_min": 8,
+                    "next_bus_in_min": 5,
+                    "next_bus_at": "17:47",
+                    "following_bus_at": "17:55",
+                    "recommended_departure_at": "17:44",
+                    "estimated_arrival_at": "18:05"
+                  }
+                },
+                "duration_ms": 0
+              },
+              {
+                "tool": "simulate_reschedule",
+                "input": {
+                  "target_event_id": "blk_dinner",
+                  "new_start": "2026-12-15T19:00:00",
+                  "new_end": "2026-12-15T20:30:00",
+                  "new_location": "신부동 터미널 앞 식당",
+                  "travel_minutes": 35,
+                  "buffer_minutes": 20,
+                  "protect_workout_same_day": true,
+                  "transport_mode": "TRANSIT"
+                },
+                "output": {
+                  "before_blocks": [
+                    {
+                      "id": "blk_meeting",
+                      "date": "2026-12-15",
+                      "title": "프로젝트 미팅",
+                      "start_time": "2026-12-15T17:00:00",
+                      "end_time": "2026-12-15T18:20:00",
+                      "flexibility": "HARD",
+                      "location_name": "대학 캠퍼스",
+                      "lat": 36.8336,
+                      "lng": 127.1792,
+                      "status": "CONFIRMED",
+                      "related_room": "캡스톤 팀방",
+                      "updated_at": "2026-12-15T17:42:10"
+                    },
+                    {
+                      "id": "blk_dinner",
+                      "date": "2026-12-15",
+                      "title": "저녁 약속",
+                      "start_time": "2026-12-15T19:00:00",
+                      "end_time": "2026-12-15T20:30:00",
+                      "flexibility": "HARD",
+                      "location_name": "천안역",
+                      "lat": 36.81,
+                      "lng": 127.1465,
+                      "status": "CONFIRMED",
+                      "related_room": "민수",
+                      "updated_at": "2026-12-15T17:42:10"
+                    },
+                    {
+                      "id": "blk_workout",
+                      "date": "2026-12-15",
+                      "title": "헬스장 운동",
+                      "start_time": "2026-12-15T21:00:00",
+                      "end_time": "2026-12-15T22:00:00",
+                      "flexibility": "SOFT",
+                      "location_name": "집 앞 헬스장",
+                      "lat": 36.828,
+                      "lng": 127.142,
+                      "status": "CONFIRMED",
+                      "related_room": "",
+                      "updated_at": "2026-12-15T17:42:10"
+                    }
+                  ],
+                  "after_blocks": [
+                    {
+                      "id": "blk_meeting",
+                      "date": "2026-12-15",
+                      "title": "프로젝트 미팅",
+                      "start_time": "2026-12-15T17:00:00",
+                      "end_time": "2026-12-15T18:20:00",
+                      "flexibility": "HARD",
+                      "location_name": "대학 캠퍼스",
+                      "lat": 36.8336,
+                      "lng": 127.1792,
+                      "status": "CONFIRMED",
+                      "related_room": "캡스톤 팀방",
+                      "updated_at": "2026-12-15T17:42:10"
+                    },
+                    {
+                      "id": "blk_travel_blk_dinner",
+                      "date": "2026-12-15",
+                      "title": "이동: 대학 캠퍼스 → 신부동 터미널 앞 식당",
+                      "start_time": "2026-12-15T18:20:00",
+                      "end_time": "2026-12-15T18:55:00",
+                      "flexibility": "TRAVEL",
+                      "location_name": "대학 캠퍼스 → 신부동 터미널 앞 식당",
+                      "lat": 36.8336,
+                      "lng": 127.1792,
+                      "status": "TENTATIVE",
+                      "related_room": "민수",
+                      "updated_at": "2026-12-15T17:42:20"
+                    },
+                    {
+                      "id": "blk_dinner",
+                      "date": "2026-12-15",
+                      "title": "저녁 약속",
+                      "start_time": "2026-12-15T19:20:00",
+                      "end_time": "2026-12-15T20:50:00",
+                      "flexibility": "HARD",
+                      "location_name": "신부동 터미널 앞 식당",
+                      "lat": 36.8195,
+                      "lng": 127.1565,
+                      "status": "DELAYED",
+                      "related_room": "민수",
+                      "updated_at": "2026-12-15T17:42:20"
+                    },
+                    {
+                      "id": "blk_workout",
+                      "date": "2026-12-15",
+                      "title": "헬스장 운동",
+                      "start_time": "2026-12-15T21:30:00",
+                      "end_time": "2026-12-15T22:30:00",
+                      "flexibility": "SOFT",
+                      "location_name": "집 앞 헬스장",
+                      "lat": 36.828,
+                      "lng": 127.142,
+                      "status": "CONFIRMED",
+                      "related_room": "",
+                      "updated_at": "2026-12-15T17:42:20"
+                    }
+                  ],
+                  "diff_summary": "저녁 약속 일정이 도착 가능 시각(19:15)에 맞춰 19:00 → 19:20로 20분 조정되었습니다. 대학 캠퍼스 → 신부동 터미널 앞 식당 이동(35분)을 18:20~18:55에 배치했습니다. 헬스장 운동 일정은 이동 시간 확보를 위해 21:00 → 21:30로 옮겼습니다.",
+                  "delay_minutes": 20,
+                  "hard_conflict": false,
+                  "soft_fixed_conflict": false,
+                  "adjusted_start": "2026-12-15T19:20:00",
+                  "adjusted_end": "2026-12-15T20:50:00",
+                  "shifted_blocks": [
+                    {
+                      "id": "blk_workout",
+                      "title": "헬스장 운동",
+                      "old_start": "2026-12-15T21:00:00",
+                      "old_end": "2026-12-15T22:00:00",
+                      "new_start": "2026-12-15T21:30:00",
+                      "new_end": "2026-12-15T22:30:00"
+                    }
+                  ]
+                },
+                "duration_ms": 0
+              }
+            ],
+            "attached_decision_id": "dec_13309a09fb",
+            "created_at": "2026-12-15T17:42:30"
+          },
+          {
+            "id": "msg_71e88c7301",
+            "role": "assistant",
+            "content": "제안을 거절하고 기존 시간표를 유지했습니다. 사유('운동은 9시 고정으로 가고 싶고, 7시 정시에 맞추고 싶어')를 기억해 다음 계산에 반영하겠습니다.",
+            "tool_events": [],
+            "attached_decision_id": "dec_13309a09fb",
+            "created_at": "2026-12-15T17:42:30"
+          },
+          {
+            "id": "msg_df946fef2c",
+            "role": "system_event",
+            "content": "프로필 전환 · B. 택시 허용 · 시간 엄수 (버퍼 5분)",
+            "tool_events": [],
+            "attached_decision_id": null,
+            "created_at": "2026-12-15T17:42:30"
+          }
+        ]
+      },
+      "duration_ms": 0
+    },
+    {
+      "tool": "get_current_schedule",
+      "input": {
+        "date": "2026-12-15"
+      },
+      "output": {
+        "date": "2026-12-15",
+        "count": 3,
+        "blocks": [
+          {
+            "id": "blk_meeting",
+            "date": "2026-12-15",
+            "title": "프로젝트 미팅",
+            "start_time": "2026-12-15T17:00:00",
+            "end_time": "2026-12-15T18:20:00",
+            "flexibility": "HARD",
+            "location_name": "대학 캠퍼스",
+            "lat": 36.8336,
+            "lng": 127.1792,
+            "status": "CONFIRMED",
+            "related_room": "캡스톤 팀방",
+            "updated_at": "2026-12-15T17:42:10"
+          },
+          {
+            "id": "blk_dinner",
+            "date": "2026-12-15",
+            "title": "저녁 약속",
+            "start_time": "2026-12-15T19:00:00",
+            "end_time": "2026-12-15T20:30:00",
+            "flexibility": "HARD",
+            "location_name": "천안역",
+            "lat": 36.81,
+            "lng": 127.1465,
+            "status": "CONFIRMED",
+            "related_room": "민수",
+            "updated_at": "2026-12-15T17:42:10"
+          },
+          {
+            "id": "blk_workout",
+            "date": "2026-12-15",
+            "title": "헬스장 운동",
+            "start_time": "2026-12-15T21:00:00",
+            "end_time": "2026-12-15T22:00:00",
+            "flexibility": "SOFT",
+            "location_name": "집 앞 헬스장",
+            "lat": 36.828,
+            "lng": 127.142,
+            "status": "CONFIRMED",
+            "related_room": "",
+            "updated_at": "2026-12-15T17:42:10"
+          }
+        ]
+      },
+      "duration_ms": 0
+    },
+    {
+      "tool": "calculate_naver_route",
+      "input": {
+        "origin": "대학 캠퍼스",
+        "destination": "신부동 터미널 앞 식당",
+        "mode": "TRANSIT"
+      },
+      "output": {
+        "origin": "대학 캠퍼스",
+        "destination": "신부동 터미널",
+        "origin_coord": {
+          "lat": 36.8336,
+          "lng": 127.1792
+        },
+        "dest_coord": {
+          "lat": 36.8195,
+          "lng": 127.1565
+        },
+        "duration_minutes": 35,
+        "distance_km": 3.6,
+        "mode": "TRANSIT",
+        "source": "mock",
+        "summary": "대학 캠퍼스 → 신부동 터미널 · 대중교통 35분 (3.6km)",
+        "path": [
+          [
+            36.8336,
+            127.1792
+          ],
+          [
+            36.8195,
+            127.1565
+          ]
+        ],
+        "taxi_fare": 0,
+        "toll_fare": 0,
+        "guide_steps": [],
+        "transit_schedule": {
+          "boarding_stop": "대학 캠퍼스 정류장",
+          "alighting_stop": "신부동 터미널 정류장",
+          "bus_numbers": [
+            "2번",
+            "20번"
+          ],
+          "headway_min": 10,
+          "next_bus_in_min": 10,
+          "next_bus_at": "17:52",
+          "following_bus_at": "18:02",
+          "recommended_departure_at": "17:49",
+          "estimated_arrival_at": "18:27"
+        }
+      },
+      "duration_ms": 0
+    },
+    {
+      "tool": "simulate_reschedule",
+      "input": {
+        "target_event_id": "blk_dinner",
+        "new_start": "2026-12-15T19:00:00",
+        "new_end": "2026-12-15T20:30:00",
+        "new_location": "신부동 터미널 앞 식당",
+        "travel_minutes": 35,
+        "buffer_minutes": 5,
+        "protect_workout_same_day": false,
+        "transport_mode": "TRANSIT",
+        "fixed_workout_time": true
+      },
+      "output": {
+        "before_blocks": [
+          {
+            "id": "blk_meeting",
+            "date": "2026-12-15",
+            "title": "프로젝트 미팅",
+            "start_time": "2026-12-15T17:00:00",
+            "end_time": "2026-12-15T18:20:00",
+            "flexibility": "HARD",
+            "location_name": "대학 캠퍼스",
+            "lat": 36.8336,
+            "lng": 127.1792,
+            "status": "CONFIRMED",
+            "related_room": "캡스톤 팀방",
+            "updated_at": "2026-12-15T17:42:10"
+          },
+          {
+            "id": "blk_dinner",
+            "date": "2026-12-15",
+            "title": "저녁 약속",
+            "start_time": "2026-12-15T19:00:00",
+            "end_time": "2026-12-15T20:30:00",
+            "flexibility": "HARD",
+            "location_name": "천안역",
+            "lat": 36.81,
+            "lng": 127.1465,
+            "status": "CONFIRMED",
+            "related_room": "민수",
+            "updated_at": "2026-12-15T17:42:10"
+          },
+          {
+            "id": "blk_workout",
+            "date": "2026-12-15",
+            "title": "헬스장 운동",
+            "start_time": "2026-12-15T21:00:00",
+            "end_time": "2026-12-15T22:00:00",
+            "flexibility": "SOFT",
+            "location_name": "집 앞 헬스장",
+            "lat": 36.828,
+            "lng": 127.142,
+            "status": "CONFIRMED",
+            "related_room": "",
+            "updated_at": "2026-12-15T17:42:10"
+          }
+        ],
+        "after_blocks": [
+          {
+            "id": "blk_meeting",
+            "date": "2026-12-15",
+            "title": "프로젝트 미팅",
+            "start_time": "2026-12-15T17:00:00",
+            "end_time": "2026-12-15T18:20:00",
+            "flexibility": "HARD",
+            "location_name": "대학 캠퍼스",
+            "lat": 36.8336,
+            "lng": 127.1792,
+            "status": "CONFIRMED",
+            "related_room": "캡스톤 팀방",
+            "updated_at": "2026-12-15T17:42:10"
+          },
+          {
+            "id": "blk_travel_blk_dinner",
+            "date": "2026-12-15",
+            "title": "이동: 대학 캠퍼스 → 신부동 터미널 앞 식당",
+            "start_time": "2026-12-15T18:20:00",
+            "end_time": "2026-12-15T18:55:00",
+            "flexibility": "TRAVEL",
+            "location_name": "대학 캠퍼스 → 신부동 터미널 앞 식당",
+            "lat": 36.8336,
+            "lng": 127.1792,
+            "status": "TENTATIVE",
+            "related_room": "민수",
+            "updated_at": "2026-12-15T17:42:44"
+          },
+          {
+            "id": "blk_dinner",
+            "date": "2026-12-15",
+            "title": "저녁 약속",
+            "start_time": "2026-12-15T19:00:00",
+            "end_time": "2026-12-15T20:30:00",
+            "flexibility": "HARD",
+            "location_name": "신부동 터미널 앞 식당",
+            "lat": 36.8195,
+            "lng": 127.1565,
+            "status": "CONFIRMED",
+            "related_room": "민수",
+            "updated_at": "2026-12-15T17:42:44"
+          },
+          {
+            "id": "blk_workout",
+            "date": "2026-12-15",
+            "title": "헬스장 운동",
+            "start_time": "2026-12-15T21:00:00",
+            "end_time": "2026-12-15T22:00:00",
+            "flexibility": "SOFT",
+            "location_name": "집 앞 헬스장",
+            "lat": 36.828,
+            "lng": 127.142,
+            "status": "CONFIRMED",
+            "related_room": "",
+            "updated_at": "2026-12-15T17:42:10"
+          }
+        ],
+        "diff_summary": "저녁 약속 일정이 19:00에 정시 도착 가능해 유지됩니다. 대학 캠퍼스 → 신부동 터미널 앞 식당 이동(35분)을 18:20~18:55에 배치했습니다.",
+        "delay_minutes": 0,
+        "hard_conflict": false,
+        "soft_fixed_conflict": false,
+        "adjusted_start": "2026-12-15T19:00:00",
+        "adjusted_end": "2026-12-15T20:30:00",
+        "shifted_blocks": []
+      },
+      "duration_ms": 0
+    }
+  ],
+  "decision": {
+    "id": "dec_fadd7fc568",
+    "notification_id": "ntf_6ab22a8464",
+    "decision_type": "ACTION_PROPOSED",
+    "confidence": 0.9,
+    "reason": "민수의 '신부동 터미널 7시 정시' 가능 여부 질문에 대해 결정론적으로 검증한 결과, 프로젝트 미팅(17:00~18:20, 대학 캠퍼스) 종료 직후 대중교통 35분 이동 시 18:55 도착, 버퍼 5분을 더해도 19:00 정시 도착이 가능하다. 직전 제안이 '운동 9시 고정 + 7시 정시' 거절 사유로 반려되었으므로, 이번에는 운동 시간(21:00~22:00)을 고정하고 약속 시간을 19:00로 유지하는 대안을 제시한다.",
+    "evidence": [
+      "get_user_profile: preferred_transport=TAXI_ALLOWED, buffer_minutes=5, protect_workout_same_day=false, tone=polite",
+      "get_current_schedule(2026-12-15): 프로젝트 미팅 17:00~18:20 대학 캠퍼스(HARD), 저녁 약속 19:00~20:30 천안역(HARD), 헬스장 운동 21:00~22:00(SOFT)",
+      "calculate_naver_route(대학 캠퍼스→신부동 터미널, TRANSIT): 35분, 3.6km",
+      "simulate_reschedule(fixed_workout_time=true, buffer 5): delay_minutes=0, hard_conflict=false, soft_fixed_conflict=false, adjusted_start=19:00, shifted_blocks=[]",
+      "get_action_history: 최근 REJECTED 사유 '운동은 9시 고정으로 가고 싶고, 7시 정시에 맞추고 싶어' → 운동 시간 고정 및 19:00 정시 유지로 반영"
+    ],
+    "tool_calls": [
+      {
+        "tool": "get_user_profile",
+        "input": {},
+        "output": {
+          "profile_id": "profile_b",
+          "name": "B. 택시 허용 · 시간 엄수",
+          "preferred_transport": "TAXI_ALLOWED",
+          "buffer_minutes": 5,
+          "protect_workout_same_day": false,
+          "tone": "polite",
+          "is_active": true
+        },
+        "duration_ms": 0
+      },
+      {
+        "tool": "get_current_schedule",
+        "input": {
+          "date": "2026-12-14"
+        },
+        "output": {
+          "date": "2026-12-14",
+          "count": 0,
+          "blocks": []
+        },
+        "duration_ms": 0
+      },
+      {
+        "tool": "get_action_history",
+        "input": {
+          "limit": 10
+        },
+        "output": {
+          "count": 1,
+          "actions": [
+            {
+              "id": "act_f0edbc4cf4",
+              "decision_id": "dec_13309a09fb",
+              "action": "REJECTED",
+              "user_feedback": "운동은 9시 고정으로 가고 싶고, 7시 정시에 맞추고 싶어",
+              "created_at": "2026-12-15T17:42:30",
+              "decision_type": "ACTION_PROPOSED",
+              "diff_summary": "저녁 약속: 19:00~20:30 천안역 → 19:20~20:50 신부동 터미널 앞 식당 (20분 지연, 상태 DELAYED). 이동 블록 신규 배치: 18:20~18:55 대학 캠퍼스 → 신부동 터미널 앞 식당(35분, TENTATIVE). 헬스장 운동: 21:00~22:00 → 21:30~22:30 (SOFT 30분 이동). requires_approval=true 로 사용자 승인 대기.",
+              "reject_reason": "운동은 9시 고정으로 가고 싶고, 7시 정시에 맞추고 싶어"
+            }
+          ]
+        },
+        "duration_ms": 0
+      },
+      {
+        "tool": "get_conversation_history",
+        "input": {
+          "limit": 15
+        },
+        "output": {
+          "room_title": "",
+          "notifications": [
+            {
+              "id": "ntf_0b217e6f32",
+              "package_name": "com.kakao.talk",
+              "room_title": "민수",
+              "sender": "민수",
+              "text": "야 오늘 7시 저녁 약속 천안역 말고 신부동 터미널 앞 식당으로 바꿀 수 있어? 거기 예약 잡아뒀어!",
+              "timestamp": "2026-12-15T14:30:00",
+              "processed": true
+            },
+            {
+              "id": "ntf_6ab22a8464",
+              "package_name": "com.kakao.talk",
+              "room_title": "민수",
+              "sender": "민수",
+              "text": "그럼 신부동 터미널 7시 정시로 맞출 수 있겠어?",
+              "timestamp": "2026-12-14T14:32:00",
+              "processed": false
+            }
+          ],
+          "chat_messages": [
+            {
+              "id": "msg_e3419a97ef",
+              "role": "system_event",
+              "content": "초기 시간표 로드 완료 · 알림 대기 중",
+              "tool_events": [],
+              "attached_decision_id": null,
+              "created_at": "2026-12-15T17:42:10"
+            },
+            {
+              "id": "msg_3ee9308968",
+              "role": "system_event",
+              "content": "14:30 알림 수신 · 민수",
+              "tool_events": [],
+              "attached_decision_id": null,
+              "created_at": "2026-12-15T17:42:30"
+            },
+            {
+              "id": "msg_c8042e1861",
+              "role": "assistant",
+              "content": "민수님한테서 일정 관련 알림이 왔어요.\n\n---\n\n저녁 약속: 19:00~20:30 천안역 → 19:20~20:50 신부동 터미널 앞 식당 (20분 지연, 상태 DELAYED). 이동 블록 신규 배치: 18:20~18:55 대학 캠퍼스 → 신부동 터미널 앞 식당(35분, TENTATIVE). 헬스장 운동: 21:00~22:00 → 21:30~22:30 (SOFT 30분 이동). requires_approval=true 로 사용자 승인 대기.\n\n---\n\n혹시 그 앞의 **프로젝트 미팅**(17:00~18:20)은 제시간에 끝날 것 같나요, 아니면 몇 시간 정도 더 길어질 수도 있나요?",
+              "tool_events": [
+                {
+                  "tool": "get_user_profile",
+                  "input": {},
+                  "output": {
+                    "profile_id": "profile_a",
+                    "name": "A. 대중교통 · 여유형",
+                    "preferred_transport": "TRANSIT",
+                    "buffer_minutes": 20,
+                    "protect_workout_same_day": true,
+                    "tone": "casual",
+                    "is_active": true
+                  },
+                  "duration_ms": 0
+                },
+                {
+                  "tool": "get_current_schedule",
+                  "input": {
+                    "date": "2026-12-15"
+                  },
+                  "output": {
+                    "date": "2026-12-15",
+                    "count": 3,
+                    "blocks": [
+                      {
+                        "id": "blk_meeting",
+                        "date": "2026-12-15",
+                        "title": "프로젝트 미팅",
+                        "start_time": "2026-12-15T17:00:00",
+                        "end_time": "2026-12-15T18:20:00",
+                        "flexibility": "HARD",
+                        "location_name": "대학 캠퍼스",
+                        "lat": 36.8336,
+                        "lng": 127.1792,
+                        "status": "CONFIRMED",
+                        "related_room": "캡스톤 팀방",
+                        "updated_at": "2026-12-15T17:42:10"
+                      },
+                      {
+                        "id": "blk_dinner",
+                        "date": "2026-12-15",
+                        "title": "저녁 약속",
+                        "start_time": "2026-12-15T19:00:00",
+                        "end_time": "2026-12-15T20:30:00",
+                        "flexibility": "HARD",
+                        "location_name": "천안역",
+                        "lat": 36.81,
+                        "lng": 127.1465,
+                        "status": "CONFIRMED",
+                        "related_room": "민수",
+                        "updated_at": "2026-12-15T17:42:10"
+                      },
+                      {
+                        "id": "blk_workout",
+                        "date": "2026-12-15",
+                        "title": "헬스장 운동",
+                        "start_time": "2026-12-15T21:00:00",
+                        "end_time": "2026-12-15T22:00:00",
+                        "flexibility": "SOFT",
+                        "location_name": "집 앞 헬스장",
+                        "lat": 36.828,
+                        "lng": 127.142,
+                        "status": "CONFIRMED",
+                        "related_room": "",
+                        "updated_at": "2026-12-15T17:42:10"
+                      }
+                    ]
+                  },
+                  "duration_ms": 0
+                },
+                {
+                  "tool": "get_action_history",
+                  "input": {
+                    "limit": 10
+                  },
+                  "output": {
+                    "count": 0,
+                    "actions": []
+                  },
+                  "duration_ms": 0
+                },
+                {
+                  "tool": "calculate_naver_route",
+                  "input": {
+                    "origin": "대학 캠퍼스",
+                    "destination": "신부동 터미널",
+                    "mode": "TRANSIT"
+                  },
+                  "output": {
+                    "origin": "대학 캠퍼스",
+                    "destination": "신부동 터미널",
+                    "origin_coord": {
+                      "lat": 36.8336,
+                      "lng": 127.1792
+                    },
+                    "dest_coord": {
+                      "lat": 36.8195,
+                      "lng": 127.1565
+                    },
+                    "duration_minutes": 35,
+                    "distance_km": 3.6,
+                    "mode": "TRANSIT",
+                    "source": "mock",
+                    "summary": "대학 캠퍼스 → 신부동 터미널 · 대중교통 35분 (3.6km)",
+                    "path": [
+                      [
+                        36.8336,
+                        127.1792
+                      ],
+                      [
+                        36.8195,
+                        127.1565
+                      ]
+                    ],
+                    "taxi_fare": 0,
+                    "toll_fare": 0,
+                    "guide_steps": [],
+                    "transit_schedule": {
+                      "boarding_stop": "대학 캠퍼스 정류장",
+                      "alighting_stop": "신부동 터미널 정류장",
+                      "bus_numbers": [
+                        "2번",
+                        "20번"
+                      ],
+                      "headway_min": 10,
+                      "next_bus_in_min": 10,
+                      "next_bus_at": "17:52",
+                      "following_bus_at": "18:02",
+                      "recommended_departure_at": "17:49",
+                      "estimated_arrival_at": "18:27"
+                    }
+                  },
+                  "duration_ms": 0
+                },
+                {
+                  "tool": "calculate_naver_route",
+                  "input": {
+                    "origin": "신부동 터미널",
+                    "destination": "집 앞 헬스장",
+                    "mode": "TRANSIT"
+                  },
+                  "output": {
+                    "origin": "신부동 터미널",
+                    "destination": "집 앞 헬스장",
+                    "origin_coord": {
+                      "lat": 36.8195,
+                      "lng": 127.1565
+                    },
+                    "dest_coord": {
+                      "lat": 36.828,
+                      "lng": 127.142
+                    },
+                    "duration_minutes": 18,
+                    "distance_km": 2.1,
+                    "mode": "TRANSIT",
+                    "source": "mock",
+                    "summary": "신부동 터미널 → 집 앞 헬스장 · 대중교통 18분 (2.1km)",
+                    "path": [
+                      [
+                        36.8195,
+                        127.1565
+                      ],
+                      [
+                        36.828,
+                        127.142
+                      ]
+                    ],
+                    "taxi_fare": 0,
+                    "toll_fare": 0,
+                    "guide_steps": [],
+                    "transit_schedule": {
+                      "boarding_stop": "신부동 터미널 정류장",
+                      "alighting_stop": "집 앞 헬스장 정류장",
+                      "bus_numbers": [
+                        "11번",
+                        "14번"
+                      ],
+                      "headway_min": 8,
+                      "next_bus_in_min": 5,
+                      "next_bus_at": "17:47",
+                      "following_bus_at": "17:55",
+                      "recommended_departure_at": "17:44",
+                      "estimated_arrival_at": "18:05"
+                    }
+                  },
+                  "duration_ms": 0
+                },
+                {
+                  "tool": "simulate_reschedule",
+                  "input": {
+                    "target_event_id": "blk_dinner",
+                    "new_start": "2026-12-15T19:00:00",
+                    "new_end": "2026-12-15T20:30:00",
+                    "new_location": "신부동 터미널 앞 식당",
+                    "travel_minutes": 35,
+                    "buffer_minutes": 20,
+                    "protect_workout_same_day": true,
+                    "transport_mode": "TRANSIT"
+                  },
+                  "output": {
+                    "before_blocks": [
+                      {
+                        "id": "blk_meeting",
+                        "date": "2026-12-15",
+                        "title": "프로젝트 미팅",
+                        "start_time": "2026-12-15T17:00:00",
+                        "end_time": "2026-12-15T18:20:00",
+                        "flexibility": "HARD",
+                        "location_name": "대학 캠퍼스",
+                        "lat": 36.8336,
+                        "lng": 127.1792,
+                        "status": "CONFIRMED",
+                        "related_room": "캡스톤 팀방",
+                        "updated_at": "2026-12-15T17:42:10"
+                      },
+                      {
+                        "id": "blk_dinner",
+                        "date": "2026-12-15",
+                        "title": "저녁 약속",
+                        "start_time": "2026-12-15T19:00:00",
+                        "end_time": "2026-12-15T20:30:00",
+                        "flexibility": "HARD",
+                        "location_name": "천안역",
+                        "lat": 36.81,
+                        "lng": 127.1465,
+                        "status": "CONFIRMED",
+                        "related_room": "민수",
+                        "updated_at": "2026-12-15T17:42:10"
+                      },
+                      {
+                        "id": "blk_workout",
+                        "date": "2026-12-15",
+                        "title": "헬스장 운동",
+                        "start_time": "2026-12-15T21:00:00",
+                        "end_time": "2026-12-15T22:00:00",
+                        "flexibility": "SOFT",
+                        "location_name": "집 앞 헬스장",
+                        "lat": 36.828,
+                        "lng": 127.142,
+                        "status": "CONFIRMED",
+                        "related_room": "",
+                        "updated_at": "2026-12-15T17:42:10"
+                      }
+                    ],
+                    "after_blocks": [
+                      {
+                        "id": "blk_meeting",
+                        "date": "2026-12-15",
+                        "title": "프로젝트 미팅",
+                        "start_time": "2026-12-15T17:00:00",
+                        "end_time": "2026-12-15T18:20:00",
+                        "flexibility": "HARD",
+                        "location_name": "대학 캠퍼스",
+                        "lat": 36.8336,
+                        "lng": 127.1792,
+                        "status": "CONFIRMED",
+                        "related_room": "캡스톤 팀방",
+                        "updated_at": "2026-12-15T17:42:10"
+                      },
+                      {
+                        "id": "blk_travel_blk_dinner",
+                        "date": "2026-12-15",
+                        "title": "이동: 대학 캠퍼스 → 신부동 터미널 앞 식당",
+                        "start_time": "2026-12-15T18:20:00",
+                        "end_time": "2026-12-15T18:55:00",
+                        "flexibility": "TRAVEL",
+                        "location_name": "대학 캠퍼스 → 신부동 터미널 앞 식당",
+                        "lat": 36.8336,
+                        "lng": 127.1792,
+                        "status": "TENTATIVE",
+                        "related_room": "민수",
+                        "updated_at": "2026-12-15T17:42:20"
+                      },
+                      {
+                        "id": "blk_dinner",
+                        "date": "2026-12-15",
+                        "title": "저녁 약속",
+                        "start_time": "2026-12-15T19:20:00",
+                        "end_time": "2026-12-15T20:50:00",
+                        "flexibility": "HARD",
+                        "location_name": "신부동 터미널 앞 식당",
+                        "lat": 36.8195,
+                        "lng": 127.1565,
+                        "status": "DELAYED",
+                        "related_room": "민수",
+                        "updated_at": "2026-12-15T17:42:20"
+                      },
+                      {
+                        "id": "blk_workout",
+                        "date": "2026-12-15",
+                        "title": "헬스장 운동",
+                        "start_time": "2026-12-15T21:30:00",
+                        "end_time": "2026-12-15T22:30:00",
+                        "flexibility": "SOFT",
+                        "location_name": "집 앞 헬스장",
+                        "lat": 36.828,
+                        "lng": 127.142,
+                        "status": "CONFIRMED",
+                        "related_room": "",
+                        "updated_at": "2026-12-15T17:42:20"
+                      }
+                    ],
+                    "diff_summary": "저녁 약속 일정이 도착 가능 시각(19:15)에 맞춰 19:00 → 19:20로 20분 조정되었습니다. 대학 캠퍼스 → 신부동 터미널 앞 식당 이동(35분)을 18:20~18:55에 배치했습니다. 헬스장 운동 일정은 이동 시간 확보를 위해 21:00 → 21:30로 옮겼습니다.",
+                    "delay_minutes": 20,
+                    "hard_conflict": false,
+                    "soft_fixed_conflict": false,
+                    "adjusted_start": "2026-12-15T19:20:00",
+                    "adjusted_end": "2026-12-15T20:50:00",
+                    "shifted_blocks": [
+                      {
+                        "id": "blk_workout",
+                        "title": "헬스장 운동",
+                        "old_start": "2026-12-15T21:00:00",
+                        "old_end": "2026-12-15T22:00:00",
+                        "new_start": "2026-12-15T21:30:00",
+                        "new_end": "2026-12-15T22:30:00"
+                      }
+                    ]
+                  },
+                  "duration_ms": 0
+                }
+              ],
+              "attached_decision_id": "dec_13309a09fb",
+              "created_at": "2026-12-15T17:42:30"
+            },
+            {
+              "id": "msg_71e88c7301",
+              "role": "assistant",
+              "content": "제안을 거절하고 기존 시간표를 유지했습니다. 사유('운동은 9시 고정으로 가고 싶고, 7시 정시에 맞추고 싶어')를 기억해 다음 계산에 반영하겠습니다.",
+              "tool_events": [],
+              "attached_decision_id": "dec_13309a09fb",
+              "created_at": "2026-12-15T17:42:30"
+            },
+            {
+              "id": "msg_df946fef2c",
+              "role": "system_event",
+              "content": "프로필 전환 · B. 택시 허용 · 시간 엄수 (버퍼 5분)",
+              "tool_events": [],
+              "attached_decision_id": null,
+              "created_at": "2026-12-15T17:42:30"
+            }
+          ]
+        },
+        "duration_ms": 0
+      },
+      {
+        "tool": "get_current_schedule",
+        "input": {
+          "date": "2026-12-15"
+        },
+        "output": {
+          "date": "2026-12-15",
+          "count": 3,
+          "blocks": [
+            {
+              "id": "blk_meeting",
+              "date": "2026-12-15",
+              "title": "프로젝트 미팅",
+              "start_time": "2026-12-15T17:00:00",
+              "end_time": "2026-12-15T18:20:00",
+              "flexibility": "HARD",
+              "location_name": "대학 캠퍼스",
+              "lat": 36.8336,
+              "lng": 127.1792,
+              "status": "CONFIRMED",
+              "related_room": "캡스톤 팀방",
+              "updated_at": "2026-12-15T17:42:10"
+            },
+            {
+              "id": "blk_dinner",
+              "date": "2026-12-15",
+              "title": "저녁 약속",
+              "start_time": "2026-12-15T19:00:00",
+              "end_time": "2026-12-15T20:30:00",
+              "flexibility": "HARD",
+              "location_name": "천안역",
+              "lat": 36.81,
+              "lng": 127.1465,
+              "status": "CONFIRMED",
+              "related_room": "민수",
+              "updated_at": "2026-12-15T17:42:10"
+            },
+            {
+              "id": "blk_workout",
+              "date": "2026-12-15",
+              "title": "헬스장 운동",
+              "start_time": "2026-12-15T21:00:00",
+              "end_time": "2026-12-15T22:00:00",
+              "flexibility": "SOFT",
+              "location_name": "집 앞 헬스장",
+              "lat": 36.828,
+              "lng": 127.142,
+              "status": "CONFIRMED",
+              "related_room": "",
+              "updated_at": "2026-12-15T17:42:10"
+            }
+          ]
+        },
+        "duration_ms": 0
+      },
+      {
+        "tool": "calculate_naver_route",
+        "input": {
+          "origin": "대학 캠퍼스",
+          "destination": "신부동 터미널 앞 식당",
+          "mode": "TRANSIT"
+        },
+        "output": {
+          "origin": "대학 캠퍼스",
+          "destination": "신부동 터미널",
+          "origin_coord": {
+            "lat": 36.8336,
+            "lng": 127.1792
+          },
+          "dest_coord": {
+            "lat": 36.8195,
+            "lng": 127.1565
+          },
+          "duration_minutes": 35,
+          "distance_km": 3.6,
+          "mode": "TRANSIT",
+          "source": "mock",
+          "summary": "대학 캠퍼스 → 신부동 터미널 · 대중교통 35분 (3.6km)",
+          "path": [
+            [
+              36.8336,
+              127.1792
+            ],
+            [
+              36.8195,
+              127.1565
+            ]
+          ],
+          "taxi_fare": 0,
+          "toll_fare": 0,
+          "guide_steps": [],
+          "transit_schedule": {
+            "boarding_stop": "대학 캠퍼스 정류장",
+            "alighting_stop": "신부동 터미널 정류장",
+            "bus_numbers": [
+              "2번",
+              "20번"
+            ],
+            "headway_min": 10,
+            "next_bus_in_min": 10,
+            "next_bus_at": "17:52",
+            "following_bus_at": "18:02",
+            "recommended_departure_at": "17:49",
+            "estimated_arrival_at": "18:27"
+          }
+        },
+        "duration_ms": 0
+      },
+      {
+        "tool": "simulate_reschedule",
+        "input": {
+          "target_event_id": "blk_dinner",
+          "new_start": "2026-12-15T19:00:00",
+          "new_end": "2026-12-15T20:30:00",
+          "new_location": "신부동 터미널 앞 식당",
+          "travel_minutes": 35,
+          "buffer_minutes": 5,
+          "protect_workout_same_day": false,
+          "transport_mode": "TRANSIT",
+          "fixed_workout_time": true
+        },
+        "output": {
+          "before_blocks": [
+            {
+              "id": "blk_meeting",
+              "date": "2026-12-15",
+              "title": "프로젝트 미팅",
+              "start_time": "2026-12-15T17:00:00",
+              "end_time": "2026-12-15T18:20:00",
+              "flexibility": "HARD",
+              "location_name": "대학 캠퍼스",
+              "lat": 36.8336,
+              "lng": 127.1792,
+              "status": "CONFIRMED",
+              "related_room": "캡스톤 팀방",
+              "updated_at": "2026-12-15T17:42:10"
+            },
+            {
+              "id": "blk_dinner",
+              "date": "2026-12-15",
+              "title": "저녁 약속",
+              "start_time": "2026-12-15T19:00:00",
+              "end_time": "2026-12-15T20:30:00",
+              "flexibility": "HARD",
+              "location_name": "천안역",
+              "lat": 36.81,
+              "lng": 127.1465,
+              "status": "CONFIRMED",
+              "related_room": "민수",
+              "updated_at": "2026-12-15T17:42:10"
+            },
+            {
+              "id": "blk_workout",
+              "date": "2026-12-15",
+              "title": "헬스장 운동",
+              "start_time": "2026-12-15T21:00:00",
+              "end_time": "2026-12-15T22:00:00",
+              "flexibility": "SOFT",
+              "location_name": "집 앞 헬스장",
+              "lat": 36.828,
+              "lng": 127.142,
+              "status": "CONFIRMED",
+              "related_room": "",
+              "updated_at": "2026-12-15T17:42:10"
+            }
+          ],
+          "after_blocks": [
+            {
+              "id": "blk_meeting",
+              "date": "2026-12-15",
+              "title": "프로젝트 미팅",
+              "start_time": "2026-12-15T17:00:00",
+              "end_time": "2026-12-15T18:20:00",
+              "flexibility": "HARD",
+              "location_name": "대학 캠퍼스",
+              "lat": 36.8336,
+              "lng": 127.1792,
+              "status": "CONFIRMED",
+              "related_room": "캡스톤 팀방",
+              "updated_at": "2026-12-15T17:42:10"
+            },
+            {
+              "id": "blk_travel_blk_dinner",
+              "date": "2026-12-15",
+              "title": "이동: 대학 캠퍼스 → 신부동 터미널 앞 식당",
+              "start_time": "2026-12-15T18:20:00",
+              "end_time": "2026-12-15T18:55:00",
+              "flexibility": "TRAVEL",
+              "location_name": "대학 캠퍼스 → 신부동 터미널 앞 식당",
+              "lat": 36.8336,
+              "lng": 127.1792,
+              "status": "TENTATIVE",
+              "related_room": "민수",
+              "updated_at": "2026-12-15T17:42:44"
+            },
+            {
+              "id": "blk_dinner",
+              "date": "2026-12-15",
+              "title": "저녁 약속",
+              "start_time": "2026-12-15T19:00:00",
+              "end_time": "2026-12-15T20:30:00",
+              "flexibility": "HARD",
+              "location_name": "신부동 터미널 앞 식당",
+              "lat": 36.8195,
+              "lng": 127.1565,
+              "status": "CONFIRMED",
+              "related_room": "민수",
+              "updated_at": "2026-12-15T17:42:44"
+            },
+            {
+              "id": "blk_workout",
+              "date": "2026-12-15",
+              "title": "헬스장 운동",
+              "start_time": "2026-12-15T21:00:00",
+              "end_time": "2026-12-15T22:00:00",
+              "flexibility": "SOFT",
+              "location_name": "집 앞 헬스장",
+              "lat": 36.828,
+              "lng": 127.142,
+              "status": "CONFIRMED",
+              "related_room": "",
+              "updated_at": "2026-12-15T17:42:10"
+            }
+          ],
+          "diff_summary": "저녁 약속 일정이 19:00에 정시 도착 가능해 유지됩니다. 대학 캠퍼스 → 신부동 터미널 앞 식당 이동(35분)을 18:20~18:55에 배치했습니다.",
+          "delay_minutes": 0,
+          "hard_conflict": false,
+          "soft_fixed_conflict": false,
+          "adjusted_start": "2026-12-15T19:00:00",
+          "adjusted_end": "2026-12-15T20:30:00",
+          "shifted_blocks": []
+        },
+        "duration_ms": 0
+      }
+    ],
+    "route_info": {
+      "origin": "대학 캠퍼스",
+      "destination": "신부동 터미널 앞 식당",
+      "mode": "TRANSIT",
+      "duration_minutes": 35,
+      "distance_km": 3.6,
+      "departure_time": "2026-12-15T18:20:00",
+      "arrival_time": "2026-12-15T18:55:00",
+      "buffer_minutes": 5,
+      "feasible_arrival_for_event": "2026-12-15T19:00:00",
+      "transit": {
+        "bus_numbers": [
+          "2번",
+          "20번"
+        ],
+        "boarding_stop": "대학 캠퍼스 정류장",
+        "alighting_stop": "신부동 터미널 정류장",
+        "headway_min": 10
+      }
+    },
+    "before_blocks": [
+      {
+        "id": "blk_meeting",
+        "date": "2026-12-15",
+        "title": "프로젝트 미팅",
+        "start_time": "2026-12-15T17:00:00",
+        "end_time": "2026-12-15T18:20:00",
+        "flexibility": "HARD",
+        "location_name": "대학 캠퍼스",
+        "lat": 36.8336,
+        "lng": 127.1792,
+        "status": "CONFIRMED",
+        "related_room": "캡스톤 팀방",
+        "updated_at": "2026-12-15T17:42:10"
+      },
+      {
+        "id": "blk_dinner",
+        "date": "2026-12-15",
+        "title": "저녁 약속",
+        "start_time": "2026-12-15T19:00:00",
+        "end_time": "2026-12-15T20:30:00",
+        "flexibility": "HARD",
+        "location_name": "천안역",
+        "lat": 36.81,
+        "lng": 127.1465,
+        "status": "CONFIRMED",
+        "related_room": "민수",
+        "updated_at": "2026-12-15T17:42:10"
+      },
+      {
+        "id": "blk_workout",
+        "date": "2026-12-15",
+        "title": "헬스장 운동",
+        "start_time": "2026-12-15T21:00:00",
+        "end_time": "2026-12-15T22:00:00",
+        "flexibility": "SOFT",
+        "location_name": "집 앞 헬스장",
+        "lat": 36.828,
+        "lng": 127.142,
+        "status": "CONFIRMED",
+        "related_room": "",
+        "updated_at": "2026-12-15T17:42:10"
+      }
+    ],
+    "after_blocks": [
+      {
+        "id": "blk_meeting",
+        "date": "2026-12-15",
+        "title": "프로젝트 미팅",
+        "start_time": "2026-12-15T17:00:00",
+        "end_time": "2026-12-15T18:20:00",
+        "flexibility": "HARD",
+        "location_name": "대학 캠퍼스",
+        "lat": 36.8336,
+        "lng": 127.1792,
+        "status": "CONFIRMED",
+        "related_room": "캡스톤 팀방",
+        "updated_at": "2026-12-15T17:42:10"
+      },
+      {
+        "id": "blk_travel_blk_dinner",
+        "date": "2026-12-15",
+        "title": "이동: 대학 캠퍼스 → 신부동 터미널 앞 식당",
+        "start_time": "2026-12-15T18:20:00",
+        "end_time": "2026-12-15T18:55:00",
+        "flexibility": "TRAVEL",
+        "location_name": "대학 캠퍼스 → 신부동 터미널 앞 식당",
+        "lat": 36.8336,
+        "lng": 127.1792,
+        "status": "TENTATIVE",
+        "related_room": "민수",
+        "updated_at": "2026-12-15T17:42:44"
+      },
+      {
+        "id": "blk_dinner",
+        "date": "2026-12-15",
+        "title": "저녁 약속",
+        "start_time": "2026-12-15T19:00:00",
+        "end_time": "2026-12-15T20:30:00",
+        "flexibility": "HARD",
+        "location_name": "신부동 터미널 앞 식당",
+        "lat": 36.8195,
+        "lng": 127.1565,
+        "status": "CONFIRMED",
+        "related_room": "민수",
+        "updated_at": "2026-12-15T17:42:44"
+      },
+      {
+        "id": "blk_workout",
+        "date": "2026-12-15",
+        "title": "헬스장 운동",
+        "start_time": "2026-12-15T21:00:00",
+        "end_time": "2026-12-15T22:00:00",
+        "flexibility": "SOFT",
+        "location_name": "집 앞 헬스장",
+        "lat": 36.828,
+        "lng": 127.142,
+        "status": "CONFIRMED",
+        "related_room": "",
+        "updated_at": "2026-12-15T17:42:10"
+      }
+    ],
+    "diff_summary": "저녁 약속: 19:00~20:30 천안역 → 19:00~20:30 신부동 터미널 앞 식당 (시간 유지, 장소만 변경, CONFIRMED). 이동 블록 신규 배치: 18:20~18:55 대학 캠퍼스 → 신부동 터미널 앞 식당(35분, TENTATIVE). 헬스장 운동 21:00~22:00 변동 없음. requires_approval=true 로 사용자 승인 대기.",
+    "reply_draft": "민수님, 네 가능해요. 17시 프로젝트 미팅이 18시 20분에 끝나고, 거기서 신부동 터미널까지 대중교통으로 35분 걸려서 18시 55분에 도착해요. 5분 여유 두면 7시 정시에 딱 맞출 수 있습니다. 저녁 약속은 19시~20시 30분 그대로 두고 장소만 신부동 터미널 앞 식당으로 바꿔서 잡아둘게요. 9시 헬스장 운동도 그대로 갑니다.",
+    "requires_approval": true,
+    "approval_status": "PENDING",
+    "reject_reason": "",
+    "trace_file_path": ""
+  },
+  "metadata": {
+    "runner": "deepagents_live"
+  }
+}

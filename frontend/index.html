@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F3EFE7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+  <title>하루 · Haru</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://oapi.map.naver.com" crossorigin />
+  <link rel="dns-prefetch" href="https://oapi.map.naver.com" />
+  <link rel="preconnect" href="https://map.pstatic.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT/fonts/variable/woff2/SUIT-Variable.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="/static/styles.css?v=154" />
+  <script src="/static/vendor/three.min.js" defer></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <!-- First-Launch Brand Splash Animation -->
+  <div class="haru-splash" id="haru-splash" aria-hidden="true">
+    <div class="haru-splash-inner">
+      <div class="haru-splash-logo">
+        <svg viewBox="0 0 128 128" width="84" height="84" role="img" aria-label="하루 로고">
+          <defs>
+            <linearGradient id="splash-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1D1A15"/>
+              <stop offset="100%" stop-color="#2D271F"/>
+            </linearGradient>
+            <radialGradient id="splash-sun" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#FF9B7A"/>
+              <stop offset="55%" stop-color="#FF5A36"/>
+              <stop offset="100%" stop-color="#C83814"/>
+            </radialGradient>
+            <linearGradient id="splash-route" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stop-color="#5C82FF"/>
+              <stop offset="100%" stop-color="#1F4BFF"/>
+            </linearGradient>
+          </defs>
+          <rect class="splash-rect" width="128" height="128" rx="30" fill="url(#splash-bg)"/>
+          <circle class="splash-sun" cx="64" cy="54" r="24" fill="url(#splash-sun)"/>
+          <path class="splash-route" d="M26 84 C 46 66, 62 94, 82 78 C 92 70, 98 66, 104 62" fill="none" stroke="url(#splash-route)" stroke-width="8" stroke-linecap="round"/>
+          <circle class="splash-dot-start" cx="26" cy="84" r="5.5" fill="#FAF7F1"/>
+          <circle class="splash-dot-end" cx="104" cy="62" r="5.5" fill="#FAF7F1"/>
+        </svg>
+      </div>
+      <div class="haru-splash-wordmark">하루</div>
+      <div class="haru-splash-sub">HARU · DAILY ROUTE</div>
+    </div>
+  </div>
+  <div class="app-shell">
+    <div class="mobile-frame">
+      <!-- Hero Title + Right-Aligned Date Picker -->
+      <div class="hero-row" id="hero-row">
+        <div class="hero-title-block">
+          <div class="hero-title-line">
+            <button type="button" class="hero-day-trigger" id="btn-hero-day-wheel" aria-expanded="false" aria-label="날짜 변경">
+              <span class="hero-title" id="hero-title">오늘</span>
+            </button>
+            <div class="hero-inline-roller hidden" id="day-wheel-popover" role="listbox" aria-label="날짜 휠">
+              <div class="day-wheel-scroll" id="day-wheel-scroll"></div>
+            </div>
+            <span class="hero-title-suffix" id="hero-title-suffix">일정</span>
+          </div>
+        </div>
+        <button type="button" class="date-pill-center hero-date-pill" id="btn-month-toggle" aria-expanded="false" aria-label="월간 달력 열기">
+          <span id="header-date-label">12.15 · 화</span>
+          <svg class="date-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
+
+      <!-- Main Content -->
+      <main class="main-viewport">
+        <!-- View 1: Schedule -->
+        <section class="tab-view" id="view-schedule">
+          <!-- Week Strip + Top-Bar Triggered Month Calendar -->
+          <div class="week-strip-wrap" id="week-strip-wrap">
+            <div class="pill-week-strip" id="week-strip"></div>
+
+            <div class="month-drawer hidden" id="month-calendar-drawer">
+              <div class="month-drawer-head">
+                <button type="button" class="month-nav-btn" id="btn-prev-month" aria-label="이전 달">←</button>
+                <span class="month-drawer-title" id="month-drawer-title">2026년 12월</span>
+                <div class="month-head-right">
+                  <button type="button" class="month-today-btn" id="btn-month-today">오늘</button>
+                  <button type="button" class="month-today-btn" id="btn-month-collapse">접기 ▴</button>
+                  <button type="button" class="month-nav-btn" id="btn-next-month" aria-label="다음 달">→</button>
+                </div>
+              </div>
+              <div class="month-weekdays" aria-hidden="true">
+                <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+              </div>
+              <div class="month-grid" id="month-grid"></div>
+            </div>
+          </div>
+
+          <!-- Quiet Update Notice + Diff Switch -->
+          <div class="diff-notice-pill hidden" id="notice-bar">
+            <span class="diff-notice-pulse" aria-hidden="true"></span>
+            <div class="diff-notice-copy">
+              <span class="diff-notice-title" id="notice-title">변경안 미리보기</span>
+              <span class="diff-notice-text" id="notice-text"></span>
+            </div>
+            <div class="seg-mini">
+              <button type="button" class="seg-btn is-active" data-timeline-mode="diff">변경안</button>
+              <button type="button" class="seg-btn" data-timeline-mode="current">기존</button>
+            </div>
+          </div>
+
+          <!-- Section Header -->
+          <div class="section-header-row">
+            <span class="section-heading">타임라인</span>
+            <div class="section-head-right">
+              <button type="button" class="section-team-pill" id="btn-open-teams" aria-label="팀 일정 조율 열기">팀 조율</button>
+              <span class="section-meta" id="section-count-label">0건</span>
+            </div>
+          </div>
+
+          <div class="adherence-banner hidden" id="adherence-banner" role="status"><span class="adherence-dot" aria-hidden="true"></span><span class="adherence-banner-text" id="adherence-banner-text"></span><button type="button" class="adherence-banner-close" id="btn-adherence-banner-close" aria-label="닫기">×</button></div>
+
+          <div class="capture-warning hidden" id="capture-warning" role="alert">
+            <div class="capture-warning-copy">
+              <strong class="capture-warning-title">알림 접근 권한이 꺼져 있어요</strong>
+              <span class="capture-warning-text">카카오톡·문자·DM 대화를 자동으로 감지하려면 PulseRoute 알림 AI 수집기를 켜야 해요.</span>
+            </div>
+            <button type="button" class="capture-warning-btn" id="btn-enable-capture">권한 켜기</button>
+          </div>
+
+          <div class="agent-alerts-strip hidden" id="agent-alerts-strip" aria-live="polite"></div>
+
+          <div class="habits-strip hidden" id="habits-strip" aria-live="polite"></div>
+
+          <!-- Scrollable Timeline Cards -->
+          <div class="timeline-scroll" id="timeline-container"></div>
+
+          <!-- Inline Approval Dock -->
+          <div class="approval-dock hidden" id="approval-dock">
+            <div class="dock-head">
+              <span class="dock-eyebrow">변경 제안</span>
+              <span class="dock-title" id="dock-title">이 변경안을 반영할까요?</span>
+            </div>
+            <div class="draft-row" id="dock-draft-row">
+              <span class="draft-text" id="dock-draft-text"></span>
+              <button type="button" class="mini-copy-btn" id="btn-dock-share">공유</button>
+              <button type="button" class="mini-copy-btn" id="btn-dock-copy">복사</button>
+            </div>
+            <div class="dock-reject-row" id="dock-reject-row">
+              <input type="text" class="composer-input sm" id="dock-reject-input" placeholder="유지 사유 (예: 운동 9시 고정)" autocomplete="off" />
+              <button type="button" class="btn-secondary sm" id="btn-dock-reject-confirm">확정</button>
+            </div>
+            <div class="dock-btn-pair">
+              <button type="button" class="btn-secondary" id="btn-dock-reject">기존 유지</button>
+              <button type="button" class="btn-primary" id="btn-dock-approve">변경 반영</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: USER & SETTINGS (switches main screen instead of dropdown) -->
+        <section class="tab-view user-tab-view hidden" id="view-user" aria-label="계정 및 설정">
+          <div class="user-view-head">
+            <h1 class="user-view-title">계정 · 설정</h1>
+            <span class="user-server-pill" id="user-server-pill">Oracle</span>
+          </div>
+
+          <div class="user-tabs-wrap">
+            <div class="seg-mini user-tabs-seg" id="settings-tabs-seg" role="tablist" aria-label="설정 분류">
+              <button type="button" class="seg-btn is-active" data-settings-tab="account" role="tab" aria-selected="true">계정 · 관계</button>
+              <button type="button" class="seg-btn" data-settings-tab="general" role="tab" aria-selected="false">일반 · 자동화</button>
+              <button type="button" class="seg-btn" data-settings-tab="sync" role="tab" aria-selected="false">동기화 · 고급</button>
+            </div>
+          </div>
+
+          <div class="user-sheet-scroll">
+            <div class="user-tab-panel" data-settings-panel="account">
+            <!-- Logged-out Login / Register Card -->
+            <div class="user-glass-card" id="auth-logged-out">
+              <div class="auth-mode-tabs">
+                <button type="button" class="auth-mode-btn is-active" data-auth-mode="login">로그인</button>
+                <button type="button" class="auth-mode-btn" data-auth-mode="register">회원가입</button>
+              </div>
+              <form class="auth-form" id="auth-form">
+                <label class="schedule-field hidden" id="auth-name-field">
+                  <span>이름</span>
+                  <input type="text" id="auth-display-name" class="form-pill-input" placeholder="예: 현준" maxlength="40" autocomplete="name" />
+                </label>
+                <label class="schedule-field">
+                  <span>아이디</span>
+                  <input type="text" id="auth-username" class="form-pill-input" placeholder="아이디 입력" required minlength="2" maxlength="40" autocomplete="username" />
+                </label>
+                <label class="schedule-field">
+                  <span>비밀번호</span>
+                  <input type="password" id="auth-password" class="form-pill-input" placeholder="비밀번호 입력" required minlength="4" maxlength="128" autocomplete="current-password" />
+                </label>
+                <div class="auth-error hidden" id="auth-error"></div>
+                <button type="submit" class="btn-dark-cta full-width" id="btn-auth-submit">로그인</button>
+              </form>
+              <div class="auth-divider"><span>또는</span></div>
+              <div class="google-signin-wrap" id="google-signin-wrap">
+                <div class="google-btn-host hidden" id="google-btn-host"></div>
+                <button type="button" class="btn-google-cta full-width" id="btn-google-fallback">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.27 14.29c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+                  </svg>
+                  <span>Google로 계속하기</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Logged-in Profile Card -->
+            <div class="user-glass-card hidden" id="auth-logged-in">
+              <div class="user-profile-row">
+                <div class="user-avatar-badge" id="user-avatar-initials">H</div>
+                <div class="user-profile-info">
+                  <div class="user-profile-name" id="user-display-name">사용자</div>
+                  <div class="user-profile-handle" id="user-handle">@user</div>
+                </div>
+                <button type="button" class="mini-copy-btn" id="btn-logout">로그아웃</button>
+              </div>
+            </div>
+
+            <!-- Human Relations Entry Card -->
+            <div class="user-glass-card people-entry-card" id="people-entry-card">
+              <div class="people-entry-top">
+                <div class="people-entry-copy">
+                  <div class="settings-section-title">내 인간관계</div>
+                  <div class="people-entry-title" id="people-entry-title">주변 사람들을 정리하고 있어요</div>
+                  <div class="people-entry-summary" id="people-entry-summary">대화에 자주 등장하는 사람들을 모아뒀어요</div>
+                </div>
+                <button type="button" class="mini-copy-btn" id="btn-open-people">관계 보기</button>
+              </div>
+              <div class="people-entry-preview" id="people-entry-preview"></div>
+            </div>
+
+            <!-- My Profile / Campus Info Card -->
+            <div class="user-glass-card people-entry-card" id="persona-entry-card">
+              <div class="people-entry-top">
+                <div class="people-entry-copy">
+                  <div class="settings-section-title">내 기본 정보</div>
+                  <div class="people-entry-title" id="persona-entry-title">학교 · 동네 정보를 등록해보세요</div>
+                  <div class="people-entry-summary" id="persona-entry-summary">내 대학을 등록하면 정확한 캠퍼스 위치로 동선을 계산해요</div>
+                </div>
+                <button type="button" class="mini-copy-btn" id="btn-open-onboarding">정보 입력</button>
+              </div>
+            </div>
+            </div>
+
+            <div class="user-tab-panel hidden" data-settings-panel="general">
+            <!-- Settings Card -->
+            <div class="user-glass-card">
+              <div class="settings-section-title">설정</div>
+
+              <div class="settings-item">
+                <div class="settings-item-copy">
+                  <div class="settings-item-label">기본 이동 수단</div>
+                  <div class="settings-item-sub">경로·출발 시간 계산 기준</div>
+                </div>
+                <div class="seg-mini" id="settings-transport-seg">
+                  <button type="button" class="seg-btn is-active" data-transport="TRANSIT">대중교통</button>
+                  <button type="button" class="seg-btn" data-transport="TAXI_ALLOWED">택시·자차</button>
+                </div>
+              </div>
+
+              <label class="settings-item settings-toggle-row">
+                <div class="settings-item-copy">
+                  <div class="settings-item-label">선제 알림 분석</div>
+                  <div class="settings-item-sub">중요한 알림이 오면 구슬로 먼저 알려드려요</div>
+                </div>
+                <input type="checkbox" class="ios-switch" id="setting-proactive-chat" checked />
+              </label>
+
+              <label class="settings-item settings-toggle-row">
+                <div class="settings-item-copy">
+                <div class="settings-item-label">위치 기반 경로 자동 계산</div>
+                <div class="settings-item-sub">현재 위치를 반영해 이동 시간을 계산해요</div>
+              </div>
+              <input type="checkbox" class="ios-switch" id="setting-auto-route" checked />
+            </label>
+
+            <label class="settings-item settings-toggle-row hidden" id="settings-bg-location-item">
+              <div class="settings-item-copy">
+                <div class="settings-item-label">백그라운드 실시간 위치</div>
+                <div class="settings-item-sub">앱이 닫혀 있어도 위치를 계속 확인해 출발 시간과 동선을 알아서 맞춰요</div>
+              </div>
+              <input type="checkbox" class="ios-switch" id="setting-bg-location" checked />
+            </label>
+
+              <label class="settings-item settings-toggle-row">
+                <div class="settings-item-copy">
+                  <div class="settings-item-label">상시 일정 감지</div>
+                  <div class="settings-item-sub">시간·위치·알림 변화를 지켜보고 필요할 때 알려드려요</div>
+                </div>
+                <input type="checkbox" class="ios-switch" id="setting-ai-automation" checked />
+              </label>
+
+              <label class="settings-item settings-toggle-row">
+                <div class="settings-item-copy">
+                  <div class="settings-item-label">안전한 변경 자동 반영</div>
+                  <div class="settings-item-sub">이동 블록·유연 일정·새 약속은 바로 반영하고 되돌릴 수 있어요. 중요 일정 변경·취소는 승인 후 반영해요</div>
+                </div>
+                <input type="checkbox" class="ios-switch" id="setting-ai-auto-apply" checked />
+              </label>
+
+              <div class="settings-item hidden" id="settings-phone-agent-item">
+                <div class="settings-item-copy">
+                  <div class="settings-item-label">하루 화면 자동 제어</div>
+                  <div class="settings-item-sub">하루 채팅창에서 말하면 앱 실행·탭·입력을 대신 해드려요</div>
+                </div>
+                <button type="button" class="mini-copy-btn" id="btn-open-phone-agent">채팅으로 시키기</button>
+              </div>
+
+              <div class="settings-item automation-status-item">
+                <div class="settings-item-copy">
+                  <div class="settings-item-label">자동 감지 기록</div>
+                  <div class="settings-item-sub" id="automation-status-label">확인 중…</div>
+                </div>
+                <button type="button" class="mini-copy-btn" id="btn-ai-tick">지금 점검</button>
+              </div>
+              <div class="automation-hook-list" id="automation-hook-list"></div>
+
+              <div class="settings-item">
+                <div class="settings-item-copy">
+                  <div class="settings-item-label">외부 신호 (날씨·교통)</div>
+                  <div class="settings-item-sub" id="settings-signals-label">상태 확인 중…</div>
+                </div>
+                <button type="button" class="mini-copy-btn" id="btn-settings-signals-refresh">새로고침</button>
+              </div>
+
+              <div class="settings-item">
+                <div class="settings-item-copy">
+                  <div class="settings-item-label">현재 위치</div>
+                  <div class="settings-item-sub" id="settings-location-label">위치 권한 확인 중</div>
+                </div>
+                <button type="button" class="mini-copy-btn" id="btn-settings-location">위치 갱신</button>
+              </div>
+
+              <div class="settings-item">
+                <div class="settings-item-copy">
+                  <div class="settings-item-label">연결된 서버</div>
+                  <div class="settings-item-sub" id="settings-server-url">확인 중</div>
+                </div>
+                <button type="button" class="mini-copy-btn is-danger-ghost" id="btn-user-reset">일정 초기화</button>
+              </div>
+
+              <div class="settings-item">
+                <div class="settings-item-copy">
+                  <div class="settings-item-label">기기 · 자동화 진단</div>
+                  <div class="settings-item-sub" id="settings-diagnostics-label">확인 중…</div>
+                </div>
+                <button type="button" class="mini-copy-btn" id="btn-settings-diagnostics-refresh">갱신</button>
+              </div>
+            </div>
+            </div>
+
+            <div class="user-tab-panel hidden" data-settings-panel="sync">
+            <!-- Calendar (.ics) Two-Way Sync Card -->
+            <div class="user-glass-card" id="settings-calendar-card">
+              <div class="settings-card-head">
+                <div class="settings-section-title">캘린더 (.ics) 동기화</div>
+                <button type="button" class="mini-copy-btn" id="btn-ics-export">내보내기</button>
+              </div>
+              <div class="platform-sub-note">외부 캘린더(.ics)를 가져오거나 현재 일정을 파일로 저장해요.</div>
+              <div class="ics-import-controls">
+                <input type="url" id="input-ics-url" class="form-pill-input" placeholder="캘린더 주소 (.ics)" />
+                <textarea id="input-ics-text" class="form-pill-textarea" rows="2" placeholder="또는 캘린더 텍스트 붙여넣기"></textarea>
+                <div class="ics-action-row">
+                  <label class="mini-copy-btn ics-file-label">
+                    파일 선택
+                    <input type="file" id="input-ics-file" accept=".ics,text/calendar" class="hidden" />
+                  </label>
+                  <button type="button" class="btn-dark-cta sm" id="btn-ics-import">가져오기</button>
+                </div>
+                <div class="platform-result-line hidden" id="ics-import-result"></div>
+              </div>
+            </div>
+
+            <!-- Developer / Diagnostics Drawer (collapsed by default) -->
+            <details class="user-glass-card dev-tools-drawer" id="settings-dev-drawer">
+              <summary class="dev-tools-summary">
+                <span>고급 설정 · 진단</span>
+                <span class="dev-tools-chevron" aria-hidden="true">›</span>
+              </summary>
+              <div class="dev-tools-body">
+                <!-- Push Delivery Card -->
+                <div class="dev-tools-section" id="settings-push-card">
+                  <div class="settings-card-head">
+                    <div class="settings-section-title">푸시 알림</div>
+                    <span class="platform-status-pill" id="push-relay-badge">확인 중</span>
+                  </div>
+                  <div class="push-register-row">
+                    <input type="text" id="input-push-token" class="form-pill-input" placeholder="기기 토큰 입력" />
+                    <button type="button" class="mini-copy-btn" id="btn-push-register">등록</button>
+                  </div>
+                  <div class="push-tokens-list" id="push-tokens-list"></div>
+                  <div class="push-footer-row">
+                    <button type="button" class="mini-copy-btn" id="btn-push-test">테스트 푸시</button>
+                    <span class="platform-sub-note" id="push-test-result"></span>
+                  </div>
+                </div>
+
+                <!-- Observability Metrics Card -->
+                <div class="dev-tools-section" id="settings-metrics-card">
+                  <div class="settings-card-head">
+                    <div class="settings-section-title">처리 지표</div>
+                    <button type="button" class="mini-copy-btn" id="btn-metrics-refresh">새로고침</button>
+                  </div>
+                  <div class="metrics-grid" id="metrics-grid">
+                    <div class="metrics-empty">지표를 불러오는 중…</div>
+                  </div>
+                  <div class="metrics-failures hidden" id="metrics-failures"></div>
+                </div>
+              </div>
+            </details>
+            </div>
+          </div>
+        </section>
+
+        <!-- View: People / Human Relations -->
+        <section class="tab-view people-tab-view hidden" id="view-people" aria-label="내 인간관계">
+          <header class="people-head">
+            <div class="people-head-nav">
+              <button type="button" class="plugin-back-btn" id="btn-people-back">← 설정</button>
+              <button type="button" class="mini-copy-btn" id="btn-people-refresh">새로고침</button>
+            </div>
+            <div class="people-head-copy">
+              <h1 class="people-title">내 인간관계</h1>
+              <p class="people-sub" id="people-sub">대화에서 기억해둔 사람들</p>
+            </div>
+          </header>
+          <div class="people-scroll">
+            <section class="people-hero-card" aria-label="인간관계 요약">
+              <div class="people-hero-top">
+                <div class="people-hero-count-wrap">
+                  <span class="people-hero-number" id="people-count">—</span>
+                  <span class="people-hero-unit">명</span>
+                </div>
+                <div class="people-hero-summary" id="people-summary">불러오는 중…</div>
+              </div>
+              <div class="people-avatar-stack" id="people-avatar-stack" aria-hidden="true"></div>
+              <div class="people-search-box">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <input type="search" id="people-search-input" class="people-search-input" placeholder="이름, 별칭, 관계로 검색" autocomplete="off" enterkeyhint="search" />
+                <button type="button" class="people-search-clear hidden" id="people-search-clear" aria-label="검색 지우기">×</button>
+              </div>
+              <div class="people-resolve-box hidden" id="people-resolve-box" aria-live="polite"></div>
+            </section>
+            <div class="people-filter-row" id="people-filter-row" role="tablist" aria-label="관계 필터"></div>
+            <div class="people-list" id="people-list"></div>
+            <div class="people-state hidden" id="people-state" role="status"></div>
+          </div>
+        </section>
+
+        <!-- View: Route (Tab 2 - Clean Route Only + A안 Bottom Controls) -->
+        <section class="view hidden" id="view-route" aria-label="경로">
+          <div class="route-tab-shell">
+            <div class="route-tab-top-row">
+              <div class="route-tab-leg-pill" id="route-tab-leg-label">전 일정 위치 → 다음 일정</div>
+              <button type="button" class="route-signal-pill" id="btn-route-signals-refresh" title="날씨·교통 신호 새로고침">
+                <span class="route-signal-dot" id="route-signal-dot"></span>
+                <span id="route-signal-label">신호</span>
+              </button>
+            </div>
+            <div class="route-tab-map-card">
+              <div class="route-tab-map" id="route-tab-map"></div>
+            </div>
+            <div class="route-tab-controls">
+              <div class="naver-mode-seg" id="route-tab-mode-seg">
+                <button type="button" class="naver-mode-btn is-active" data-mode="transit">
+                  <span class="mode-lbl">대중교통</span>
+                  <span class="mode-min" id="route-tab-transit">--분</span>
+                </button>
+                <button type="button" class="naver-mode-btn" data-mode="taxi">
+                  <span class="mode-lbl">택시</span>
+                  <span class="mode-min" id="route-tab-taxi">--분</span>
+                </button>
+                <button type="button" class="naver-mode-btn" data-mode="walk">
+                  <span class="mode-lbl">도보</span>
+                  <span class="mode-min" id="route-tab-walk">--분</span>
+                </button>
+              </div>
+              <div class="appt-float-bus-pill hidden" id="route-tab-bus-pill"></div>
+              <button type="button" class="appt-float-btn is-schedule is-full" id="btn-route-apply-schedule">이 이동 수단으로 시간표 반영</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- View: Plugins & Agent Packs (Compass Tab) -->
+        <section class="view hidden" id="view-plugins" aria-label="플러그인">
+          <div class="plugins-shell">
+            <div class="plugins-head">
+              <div class="plugins-head-row">
+                <div>
+                  <h2 class="plugins-title" id="plugins-view-title">플러그인</h2>
+                  <p class="plugins-sub" id="plugins-view-sub">하루가 일정·경로에 활용할 기능을 설치하고 관리해요</p>
+                </div>
+                <div class="seg-mini" id="plugins-mode-seg" role="tablist" aria-label="기능 구분">
+                  <button type="button" class="seg-btn is-active" data-plugins-mode="plugins" role="tab" aria-selected="true">플러그인</button>
+                  <button type="button" class="seg-btn" data-plugins-mode="packs" role="tab" aria-selected="false">에이전트 팩</button>
+                </div>
+              </div>
+            </div>
+            <div class="plugins-list" id="plugins-list"></div>
+            <div class="agent-packs-list hidden" id="agent-packs-list"></div>
+          </div>
+        </section>
+
+        <!-- View: Team Collaboration -->
+        <section class="tab-view hidden" id="view-teams" aria-label="팀 일정 조율">
+          <div class="teams-shell">
+            <div class="teams-head">
+              <button type="button" class="plugin-back-btn" id="btn-teams-back">← 일정</button>
+              <h2 class="teams-title">팀 일정 조율</h2>
+            </div>
+            <div class="teams-body" id="teams-body"></div>
+          </div>
+        </section>
+
+        <!-- View: Plugin Settings Page -->
+        <section class="view hidden" id="view-plugin-detail" aria-label="플러그인 설정">
+          <div class="plugins-shell">
+            <button type="button" class="plugin-back-btn" id="btn-plugin-detail-back">← 플러그인</button>
+            <div id="plugin-detail-body"></div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Pickle-Style Bottom Tab Bar (4 Monochrome Icons + Always-Glowing Center Orb) -->
+      <div class="floating-nav-wrap">
+        <nav class="floating-nav" aria-label="하단 내비게이션">
+          <span class="nav-ink-soul" id="nav-ink-soul" aria-hidden="true"></span>
+          <button type="button" class="nav-tab is-active" data-nav="schedule" aria-label="일정">
+            <svg class="icon-outline" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+            <svg class="icon-solid" viewBox="0 0 24 24"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v2H2V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1zm15 9v7a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-7h20z"/></svg>
+          </button>
+
+          <button type="button" class="nav-tab" data-nav="route" aria-label="경로">
+            <svg class="icon-outline" viewBox="0 0 24 24"><path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/></svg>
+            <svg class="icon-solid" viewBox="0 0 24 24"><path d="M8.5 3.1L3.3 5.7A1 1 0 0 0 2.75 6.6v13.8a.8.8 0 0 0 1.15.72l4.6-2.3V3.1zm1.5 0v15.7l4 2V5.1l-4-2zm5.5 2v15.7l5.2-2.6a1 1 0 0 0 .55-.9V3.5a.8.8 0 0 0-1.15-.72L15.5 5.1z"/></svg>
+          </button>
+
+          <div class="orb-nav-slot">
+            <button type="button" class="orb-fab" id="btn-orb-chat" aria-label="일정 조율 열기">
+              <div class="orb-canvas-host" id="orb-stage"></div>
+              <span class="orb-unread-badge hidden" id="orb-unread-badge">0</span>
+            </button>
+          </div>
+
+          <button type="button" class="nav-tab" data-nav="plugins" aria-label="플러그인">
+            <svg class="icon-outline" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="15.5,8.5 13.4,13.4 8.5,15.5 10.6,10.6"/></svg>
+            <svg class="icon-solid" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zm3.8 5.7l-2.3 5.3-5.3 2.3 2.3-5.3 5.3-2.3zm-3.8 2.9a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8z"/></svg>
+          </button>
+
+          <button type="button" class="nav-tab" id="btn-nav-user" data-nav="user" aria-label="계정 및 설정">
+            <svg class="icon-outline" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.5 3.1-5.5 7-5.5s7 2 7 5.5"/></svg>
+            <svg class="icon-solid" viewBox="0 0 24 24"><path d="M12 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 11c4.4 0 8 2.2 8 5v.8a.7.7 0 0 1-.7.7H4.7a.7.7 0 0 1-.7-.7v-.8c0-2.8 3.6-5 8-5z"/></svg>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Full-Screen Dark Chat Sheet (Haru) -->
+      <div class="sheet-backdrop chat-fullscreen-backdrop hidden" id="chat-sheet-backdrop">
+        <section class="bottom-sheet chat-fullscreen-sheet" role="dialog" aria-label="하루 일정 조율 대화">
+          <header class="chat-top-bar">
+            <span class="chat-top-spacer" aria-hidden="true"></span>
+
+            <div class="chat-orb-center">
+              <div class="chat-orb-dock" id="chat-orb-dock"></div>
+              <span class="chat-orb-badge" id="orb-state-label">하루</span>
+            </div>
+
+            <button type="button" class="chat-glass-pill" id="btn-close-chat" aria-label="닫기">닫기</button>
+          </header>
+
+          <div class="chat-messages" id="chat-messages"></div>
+
+          <button type="button" class="chat-scroll-down hidden" id="btn-chat-scroll-down" aria-label="맨 아래로">
+            <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+
+          <form class="chat-composer" id="chat-form">
+            <div class="chat-image-preview-bar hidden" id="chat-image-preview-bar">
+              <img class="chat-image-preview-thumb" id="chat-image-preview-thumb" src="" alt="첨부 이미지" />
+              <span class="chat-image-preview-name" id="chat-image-preview-name"></span>
+              <button type="button" class="chat-image-clear-btn" id="btn-clear-chat-image" aria-label="첨부 취소">×</button>
+            </div>
+            <div class="quick-chips hidden" id="quick-chips">
+              <button type="button" class="chip-btn" data-late-rescue="1">지금 늦을 것 같아</button>
+              <button type="button" class="chip-btn" data-prompt="택시로 바꾸면 어때?">택시로 바꾸면 어때?</button>
+              <button type="button" class="chip-btn" data-prompt="운동 9시 꼭 지키고 싶어">운동 9시 고정</button>
+              <button type="button" class="chip-btn" data-prompt="오늘 빈 시간 알려줘">빈 시간 확인</button>
+              <button type="button" class="chip-btn" id="btn-share-free-slots">빈 시간 공유</button>
+              <button type="button" class="chip-btn" id="btn-auto-timebox">공강 할 일 배치</button>
+            </div>
+            <div class="composer-bar">
+              <button type="button" class="composer-plus-btn" id="btn-chat-quick-toggle" aria-label="빠른 질문 열기">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <label class="composer-photo-btn photo-tap-wrap" aria-label="사진 올리기">
+                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3"/></svg>
+                <input type="file" id="chat-photo-input" accept="image/*" class="native-file-overlay" />
+              </label>
+              <input type="text" class="composer-input" id="chat-input" placeholder="메시지 보내기" autocomplete="off" />
+              <button type="submit" class="send-btn" id="btn-send-chat" aria-label="전송">
+                <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <!-- Demo & Add Notification Sheet (Right Screen Style) -->
+      <div class="sheet-backdrop hidden" id="demo-sheet-backdrop">
+        <section class="bottom-sheet" role="dialog" aria-label="시나리오 및 새 알림">
+          <div class="sheet-handle-bar"><span class="sheet-handle"></span></div>
+          <div class="sheet-header">
+            <button type="button" class="circle-icon-btn sm" id="btn-close-demo" aria-label="닫기">
+              <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+            <span class="sheet-title">새 알림 · 시나리오</span>
+            <span class="sheet-status mono" id="header-status-text">연결 중</span>
+          </div>
+
+          <div class="demo-scroll">
+            <div class="demo-section">
+              <div class="field-label">이동 성향 프로필</div>
+              <div class="profile-grid" id="profile-list"></div>
+            </div>
+
+            <div class="demo-section">
+              <div class="field-label">알림 직접 주입</div>
+              <form class="custom-form" id="custom-notif-form">
+                <div class="form-row-2">
+                  <input type="text" id="input-room" class="form-pill-input" value="민수" placeholder="채팅방" required />
+                  <input type="text" id="input-sender" class="form-pill-input" value="민수" placeholder="보낸 사람" required />
+                </div>
+                <textarea id="input-text" class="form-pill-textarea" rows="2" placeholder="알림 메시지" required>오늘 7시 약속 신부동 터미널로 바꿀 수 있어?</textarea>
+                <button type="submit" class="btn-dark-cta full-width" id="btn-send-notif">알림 전송</button>
+              </form>
+            </div>
+
+            <div class="demo-section">
+              <div class="field-label">핵심 시나리오 (01–05)</div>
+              <div class="scenario-list" id="scenario-list"></div>
+            </div>
+
+            <div class="demo-section">
+              <div class="field-label">실행 기록 (Trace)</div>
+              <div class="trace-list" id="trace-list"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Schedule Add/Edit Sheet -->
+      <div class="sheet-backdrop hidden" id="schedule-sheet-backdrop">
+        <section class="bottom-sheet schedule-sheet" role="dialog" aria-label="일정 추가 및 수정">
+          <div class="sheet-handle-bar"><span class="sheet-handle"></span></div>
+          <div class="sheet-header">
+            <button type="button" class="circle-icon-btn sm" id="btn-close-schedule" aria-label="닫기">
+              <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+            <span class="sheet-title" id="schedule-sheet-title">일정 추가</span>
+            <button type="button" class="mini-copy-btn schedule-delete-btn hidden" id="btn-delete-schedule">삭제</button>
+          </div>
+          <form class="schedule-form" id="schedule-form">
+            <label class="schedule-field">
+              <span>제목</span>
+              <input type="text" id="schedule-title" class="form-pill-input" placeholder="예: 저녁 약속" required maxlength="120" />
+            </label>
+            <label class="schedule-field">
+              <span>날짜</span>
+              <input type="date" id="schedule-date" class="form-pill-input" required />
+            </label>
+            <div class="schedule-time-row">
+              <label class="schedule-field">
+                <span>시작</span>
+                <input type="time" id="schedule-start" class="form-pill-input" required />
+              </label>
+              <label class="schedule-field">
+                <span>종료</span>
+                <input type="time" id="schedule-end" class="form-pill-input" required />
+              </label>
+            </div>
+            <label class="schedule-field schedule-location-field">
+              <span>장소</span>
+              <div class="location-picker-row">
+                <input type="text" id="schedule-location" class="form-pill-input" placeholder="눌러서 네이버 지도에서 선택" required readonly autocomplete="off" />
+                <button type="button" class="location-map-btn" id="btn-schedule-pick-map" aria-label="네이버 지도에서 검색">지도</button>
+              </div>
+              <div class="location-results hidden" id="schedule-location-results"></div>
+            </label>
+            <input type="hidden" id="schedule-flexibility" value="HARD" />
+            <div class="schedule-field">
+              <span>일정 성격</span>
+              <div class="seg-mini flex-seg" id="schedule-flex-seg" role="group" aria-label="일정 성격">
+                <button type="button" class="seg-btn is-active" data-schedule-flex="HARD">고정</button>
+                <button type="button" class="seg-btn" data-schedule-flex="SOFT">유연</button>
+              </div>
+            </div>
+            <label class="schedule-field">
+              <span>연동 방 (선택)</span>
+              <input type="text" id="schedule-room" class="form-pill-input" placeholder="예: 민수" maxlength="60" />
+            </label>
+            <button type="submit" class="btn-dark-cta full-width" id="btn-save-schedule">일정 저장</button>
+          </form>
+        </section>
+      </div>
+
+      <!-- Floating Half-Screen Appointment Window -->
+      <div class="appt-float-backdrop hidden" id="appt-float-backdrop" role="dialog" aria-modal="true" aria-label="일정 상세 옵션">
+        <div class="appt-float-card" id="appt-float-card"></div>
+      </div>
+
+      <!-- Half-Screen Liquid Glass Naver Dynamic Map Modal (Concept B) -->
+      <div class="appt-float-backdrop hidden" id="naver-map-modal-backdrop" role="dialog" aria-modal="true" aria-label="네이버 지도 경로 비교">
+        <div class="appt-float-card naver-glass-modal" id="naver-glass-modal">
+          <div class="naver-modal-head">
+            <div class="naver-modal-title-wrap">
+              <div class="naver-modal-eyebrow">NAVER DYNAMIC MAP</div>
+              <h2 class="naver-modal-title" id="naver-modal-title">출발지 → 도착지</h2>
+            </div>
+            <button type="button" class="circle-icon-btn sm" id="btn-close-naver-modal" aria-label="닫기">
+              <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="naver-map-box">
+            <div id="naver-dynamic-map" class="naver-dynamic-map"></div>
+            <span class="naver-map-chip is-left" id="naver-modal-origin-chip">현재 위치</span>
+            <span class="naver-map-chip is-right" id="naver-modal-dist-chip">-- km</span>
+          </div>
+
+          <div class="naver-mode-seg" id="naver-modal-modes">
+            <button type="button" class="naver-mode-btn is-active" data-naver-mode="transit">대중교통 <span>--</span></button>
+            <button type="button" class="naver-mode-btn" data-naver-mode="taxi">택시 <span>--</span></button>
+            <button type="button" class="naver-mode-btn" data-naver-mode="walk">도보 <span>--</span></button>
+          </div>
+
+          <div class="naver-modal-detail" id="naver-modal-detail">실시간 경로를 불러오는 중...</div>
+
+          <div class="appt-float-actions">
+            <button type="button" class="appt-float-btn is-naver" id="btn-naver-modal-open">네이버 지도 실행</button>
+            <button type="button" class="appt-float-btn is-primary" id="btn-naver-modal-apply">이 수단으로 적용</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dedicated Naver Map Address Picker Dialog -->
+      <div class="appt-float-backdrop naver-picker-backdrop hidden" id="naver-place-picker-backdrop" role="dialog" aria-modal="true" aria-label="네이버 지도 주소 선택">
+        <div class="appt-float-card naver-picker-card">
+          <div class="naver-modal-head">
+            <div class="naver-modal-title-wrap">
+              <div class="naver-modal-eyebrow">NAVER MAP</div>
+              <h2 class="naver-modal-title" id="naver-picker-title">장소 · 주소 선택</h2>
+            </div>
+            <button type="button" class="circle-icon-btn sm" id="btn-close-naver-picker" aria-label="닫기">
+              <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <form class="naver-picker-search-form" id="naver-picker-form">
+            <input type="search" id="naver-picker-search" class="form-pill-input naver-picker-input" placeholder="장소나 주소 검색 (예: 천안역, 신부동)" autocomplete="off" enterkeyhint="search" />
+            <button type="submit" class="naver-picker-search-btn">검색</button>
+          </form>
+
+          <div class="naver-picker-map-wrap">
+            <div id="naver-picker-map" class="naver-picker-map"></div>
+          </div>
+
+          <div class="naver-picker-results" id="naver-picker-results"></div>
+
+          <div class="naver-picker-footer">
+            <div class="naver-picker-selected">
+              <div class="naver-picker-selected-name" id="naver-picker-selected-name">위치를 검색해 선택해 주세요</div>
+              <div class="naver-picker-selected-addr" id="naver-picker-selected-addr"></div>
+            </div>
+            <button type="button" class="btn-dark-cta naver-picker-confirm-btn" id="btn-naver-picker-confirm" disabled>선택</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- First-Launch Profile Onboarding Modal -->
+      <div class="appt-float-backdrop hidden" id="onboarding-backdrop" role="dialog" aria-modal="true" aria-label="기본 정보 설정">
+        <div class="appt-float-card onboarding-card">
+          <div class="onboarding-head">
+            <h2 class="onboarding-title">반가워요, 하루예요</h2>
+            <p class="onboarding-sub">일정과 이동 시간을 맞추는 데 꼭 필요한 몇 가지만 알려주세요.</p>
+          </div>
+          <form class="onboarding-form" id="onboarding-form">
+            <label class="schedule-field">
+              <span>이름 또는 닉네임</span>
+              <input type="text" id="ob-name" class="form-pill-input" placeholder="예: 현준" maxlength="30" />
+            </label>
+            <label class="schedule-field">
+              <span>학교 · 캠퍼스</span>
+              <input type="text" id="ob-school" class="form-pill-input" placeholder="예: 상명대 천안캠퍼스" maxlength="50" />
+              <div class="ob-chip-row" id="ob-school-chips">
+                <button type="button" class="ob-chip" data-ob-school="상명대 천안캠퍼스">상명대 천안</button>
+                <button type="button" class="ob-chip" data-ob-school="단국대 천안캠퍼스">단국대 천안</button>
+                <button type="button" class="ob-chip" data-ob-school="백석대">백석대</button>
+                <button type="button" class="ob-chip" data-ob-school="한국기술교육대">한기대</button>
+                <button type="button" class="ob-chip" data-ob-school="호서대 천안캠퍼스">호서대 천안</button>
+              </div>
+            </label>
+            <label class="schedule-field">
+              <span>주로 출발하는 동네</span>
+              <input type="text" id="ob-home" class="form-pill-input" placeholder="예: 안서동, 신부동, 두정동" maxlength="50" />
+            </label>
+            <div class="schedule-field">
+              <span>주로 이용하는 이동 수단</span>
+              <div class="seg-mini ob-transport-seg" id="ob-transport-seg">
+                <button type="button" class="seg-btn is-active" data-ob-transport="TRANSIT">대중교통</button>
+                <button type="button" class="seg-btn" data-ob-transport="TAXI_ALLOWED">택시 · 자차</button>
+              </div>
+            </div>
+            <div class="onboarding-actions">
+              <button type="button" class="btn-secondary" id="btn-ob-skip">나중에 할게요</button>
+              <button type="submit" class="btn-dark-cta" id="btn-ob-save">저장하고 시작하기</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="toast hidden" id="toast"></div>
+    </div>
+
+    <!-- PC-only Test Dashboard (hidden on mobile) -->
+    <aside class="pc-test-panel" aria-label="PC 알림 테스트 계기판">
+      <div class="pc-panel-head">
+        <div>
+          <div class="pc-panel-eyebrow">PC TEST CONSOLE</div>
+          <h2 class="pc-panel-title">알림 테스트 계기판</h2>
+        </div>
+        <button type="button" class="pc-reset-btn" id="btn-pc-reset">초기화</button>
+      </div>
+
+      <div class="pc-section">
+        <div class="pc-label">빠른 알림 시나리오 전송</div>
+        <div class="pc-preset-grid">
+          <button type="button" class="pc-preset-btn" data-pc-sender="민수" data-pc-room="민수" data-pc-text="오늘 7시 저녁 약속 천안역 말고 신부동 터미널 앞 식당으로 바꿀 수 있어?">
+            <strong>장소 변경</strong>
+            <span>민수 · 신부동 터미널</span>
+          </button>
+          <button type="button" class="pc-preset-btn" data-pc-sender="수진" data-pc-room="수진" data-pc-text="내일 저녁에 시간 돼? 잠깐 보자">
+            <strong>정보 부족</strong>
+            <span>수진 · 확인 질문 생성</span>
+          </button>
+          <button type="button" class="pc-preset-btn" data-pc-sender="지훈" data-pc-room="대학 동기방" data-pc-text="언제 밥 한번 먹자 ㅋㅋ 영수야 너 내일 6시에 강남에서 보기로 했지?">
+            <strong>무관한 잡담</strong>
+            <span>지훈 · 침묵(SILENT)</span>
+          </button>
+          <button type="button" class="pc-preset-btn" data-pc-sender="민수" data-pc-room="민수" data-pc-text="오늘 7시에 천안역 저녁 약속 잊지 않았지?">
+            <strong>중복 리마인드</strong>
+            <span>민수 · 변경 없음</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pc-section">
+        <div class="pc-label">직접 알림 보내기 (카카오톡 시뮬레이션)</div>
+        <form class="pc-form" id="pc-notif-form">
+          <div class="pc-form-row">
+            <input type="text" id="pc-room" class="pc-input" value="민수" placeholder="채팅방" required />
+            <input type="text" id="pc-sender" class="pc-input" value="민수" placeholder="보낸 사람" required />
+          </div>
+          <textarea id="pc-text" class="pc-textarea" rows="3" placeholder="알림 내용을 입력하세요" required>오늘 7시 저녁 약속 천안역 말고 신부동 터미널로 바꿀 수 있어?</textarea>
+          <button type="submit" class="pc-submit-btn" id="btn-pc-send">알림 서버로 전송</button>
+        </form>
+      </div>
+
+      <div class="pc-section">
+        <div class="pc-label">최근 AI 분석 결과</div>
+        <div class="pc-result-box" id="pc-test-result">알림을 보내면 하루가 분석하고 필요한 정보 발견 시 채팅창에서 먼저 말을 걸어요.</div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="/static/orb.js?v=119"></script>
+  <script src="/static/pi_chat.js?v=159"></script>
+  <script src="/static/platform.js?v=2"></script>
+  <script src="/static/people.js?v=3"></script>
+  <script src="/static/naver_place_picker.js?v=1"></script>
+  <script src="/static/app.js?v=152"></script>
+  <script>
+    (function () {
+      var splash = document.getElementById('haru-splash');
+      if (!splash) return;
+      var dismissed = false;
+      function dismiss() {
+        if (dismissed) return;
+        dismissed = true;
+        splash.classList.add('is-leaving');
+        setTimeout(function () {
+          if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+        }, 480);
+      }
+      setTimeout(dismiss, 1450);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+{
+  "decision_id": "dec_654848213b",
+  "created_at": "2026-12-15T17:41:56",
+  "notification": {
+    "id": "ntf_5b2ec7fc36",
+    "package_name": "com.kakao.talk",
+    "room_title": "동기 단톡방",
+    "sender": "지훈",
+    "text": "언제 밥 한번 먹자 ㅋㅋ 아 영수야 너 내일 6시에 강남에서 보기로 했지?",
+    "timestamp": "2026-12-14T12:40:00",
+    "processed": false
+  },
+  "profile": {
+    "profile_id": "profile_a",
+    "name": "A. 대중교통 · 여유형",
+    "preferred_transport": "TRANSIT",
+    "buffer_minutes": 20,
+    "protect_workout_same_day": true,
+    "tone": "casual",
+    "is_active": true
+  },
+  "tool_calls": [
+    {
+      "tool": "get_user_profile",
+      "input": {},
+      "output": {
+        "profile_id": "profile_a",
+        "name": "A. 대중교통 · 여유형",
+        "preferred_transport": "TRANSIT",
+        "buffer_minutes": 20,
+        "protect_workout_same_day": true,
+        "tone": "casual",
+        "is_active": true
+      },
+      "duration_ms": 0
+    },
+    {
+      "tool": "get_current_schedule",
+      "input": {
+        "date": "2026-12-14"
+      },
+      "output": {
+        "date": "2026-12-14",
+        "count": 0,
+        "blocks": []
+      },
+      "duration_ms": 0
+    },
+    {
+      "tool": "get_action_history",
+      "input": {
+        "limit": 10
+      },
+      "output": {
+        "count": 0,
+        "actions": []
+      },
+      "duration_ms": 0
+    }
+  ],
+  "decision": {
+    "id": "dec_654848213b",
+    "notification_id": "ntf_5b2ec7fc36",
+    "decision_type": "SILENT",
+    "confidence": 0.95,
+    "reason": "메시지는 '영수'라는 제3자를 향한 확인 발화이며, 앞부분의 '언제 밥 한번 먹자'는 약속과 무관한 빈말 인사입니다. 사용자 본인에게 확정된 일정 변경·확인 요청이 아니므로 개입하지 않습니다.",
+    "evidence": [
+      "sender=지훈, room_title=동기 단톡방, 수신자 지목='영수야 너' (제3자)",
+      "'언제 밥 한번 먹자 ㅋㅋ'는 날짜·시각·장소 없는 관용적 빈말",
+      "get_current_schedule(2026-12-14): blocks=0 — 대조할 기존 일정 없음",
+      "get_action_history: count=0 — 참고할 승인/거절 이력 없음"
+    ],
+    "tool_calls": [
+      {
+        "tool": "get_user_profile",
+        "input": {},
+        "output": {
+          "profile_id": "profile_a",
+          "name": "A. 대중교통 · 여유형",
+          "preferred_transport": "TRANSIT",
+          "buffer_minutes": 20,
+          "protect_workout_same_day": true,
+          "tone": "casual",
+          "is_active": true
+        },
+        "duration_ms": 0
+      },
+      {
+        "tool": "get_current_schedule",
+        "input": {
+          "date": "2026-12-14"
+        },
+        "output": {
+          "date": "2026-12-14",
+          "count": 0,
+          "blocks": []
+        },
+        "duration_ms": 0
+      },
+      {
+        "tool": "get_action_history",
+        "input": {
+          "limit": 10
+        },
+        "output": {
+          "count": 0,
+          "actions": []
+        },
+        "duration_ms": 0
+      }
+    ],
+    "route_info": null,
+    "before_blocks": [],
+    "after_blocks": [],
+    "diff_summary": "",
+    "reply_draft": "",
+    "requires_approval": false,
+    "approval_status": "N/A",
+    "reject_reason": "",
+    "trace_file_path": ""
+  },
+  "metadata": {
+    "runner": "deepagents_live"
+  }
+}

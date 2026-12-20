@@ -1,0 +1,10 @@
+{
+  "name": "하루 · Haru PulseRoute",
+  "short_name": "하루",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF9F3",
+  "theme_color": "#F3EFE7",
+  "lang": "ko",
+  "icons": []
+}
