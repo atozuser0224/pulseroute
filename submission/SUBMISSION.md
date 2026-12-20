@@ -1,76 +1,94 @@
-# PulseRoute (하루 · Haru) — 최종 제출 문서
+# PulseRoute (하루)
 
-> **2026 LangChain Personal Agent Hackathon**
-> 알림 기반 실시간 동적 시간표·동선 퍼스널 에이전트
+**2026 LangChain Personal Agent Hackathon 제출 문서**
 
----
+카톡이나 문자 알림이 왔을 때 일정이 바뀌는지 먼저 알아채고, 이동 시간이랑 기존 일정 충돌까지 계산해서 필요한 순간에만 제안해 주는 일정·동선 비서입니다.
 
-## 1. 한 줄 소개
-
-**PulseRoute(하루)**는 카카오톡·문자 알림을 읽어 약속의 변경·새 약속을 감지하고, 대중교통·택시·도보 이동 시간과 기존 일정 충돌을 결정론적으로 계산한 뒤 **필요한 순간에만** 일정 변경을 제안하거나 안전하고 되돌릴 수 있는 변경을 자동 반영하는 개인 일정·동선 에이전트입니다.
-
----
-
-## 2. 해결하려는 문제
-
-- 친구나 팀원에게서 *"7시 약속 천안역 말고 종합터미널로 바꾸자"* 같은 알림이 오면, 기존 캘린더는 이를 이해하지 못하고 사용자가 직접 이동 시간 계산·일정 수정·후속 일정 조율·답장까지 모두 해야 합니다.
-- 반대로 범용 챗봇은 사용자가 매번 현재 시간표와 상황을 설명해야 하며, 단톡방 빈말이나 중복 확인에도 불필요하게 개입하면 알림 피로가 커집니다.
-
-**PulseRoute(하루)**는 *"내가 매번 묻지 않아도 무엇을 해야 하는지 알아차리고, 실제로 도움이 되는 다음 단계까지 준비"*하면서도, 다음 3대 원칙으로 안전하게 동작합니다.
-
-| 원칙 | 내용 | 구현 |
-|---|---|---|
-| **Silence by Default** | 무관한 단톡방 빈말·중복 확인에는 개입하지 않는다. | `SILENT` · `NO_CHANGE` · `HOLD` 결정으로 조용히 기록 |
-| **Deterministic Math** | 시간·거리·이동·충돌·지각 계산을 LLM에 맡기지 않는다. | `backend/routing.py`, `backend/scheduler.py`, `backend/adherence.py` |
-| **Human-in-the-Loop** | 중요 일정(HARD)·장소 변경·취소는 반드시 사용자 승인 후 반영한다. | diff 미리보기 모달(`확정하기`)·되돌리기(`undo`)·거절 사유 학습 |
+- 저장소: https://github.com/atozuser0224/pulseroute
+- 데모 영상: `pulseroute_final_demo.mp4` (약 47초, 가상 데이터로 실제 앱을 돌려 촬영)
+- 실행 기록: `evidence/` (합성 시나리오 trace 6건)
+- 추가 시뮬레이션 정리: `docs/SIMULATION_REPORT_2026-12-20.md`
 
 ---
 
-## 3. 핵심 아키텍처
+## 왜 만들었나
 
-1. **판단 계층 (OpenGateway Decisions API · `sionic-ai/jev-omni`)**: 알림이 실제 일정 변경인지, 소음인지, 정보 부족인지 확률·선택·점수로 1차 판별합니다.
-2. **추론·대화 계층 (LangChain Deep Agents · `deepseek/deepseek-v4.1-flash-eco`)**: 도구 호출(`get_current_schedule`, `calculate_naver_route`, `simulate_reschedule`, `get_action_history`, `get_conversation_history` 등)로 변경안과 답장 초안을 생성합니다.
-3. **결정론적 안전 불변식**: 날짜·장소 검증(네이버 지도 실제 장소만 허용), 경로 산술, HARD 일정 보호, 정책 기반 자동 반영(`backend/policy.py`), 방별 대화 기억/RAG(`backend/room_memory.py`).
-4. **실시간 동기화 & 플랫폼**: FastAPI + SSE(`/api/events`), PWA 웹 UI, Android 알림 수집기(`android-collector/`).
+친구한테 "7시 약속 천안역 말고 터미널로 바꿀 수 있어?" 같은 톡이 오면 할 일이 생각보다 많습니다. 지금 위치에서 얼마나 걸리는지 찾아보고, 뒤 일정에 겹치는지 보고, 시간표 고치고, 답장까지 보내야 합니다. 반대로 일반 캘린더는 알림 내용을 모르고, 챗봇은 쓸 때마다 상황을 처음부터 설명해야 해서 귀찮았습니다.
 
----
+그렇다고 알림이 올 때마다 AI가 말을 걸면 더 피곤해집니다. 단톡방에서 "언제 밥 한번 먹자" 같은 얘기나 이미 잡아 둔 약속을 다시 확인하는 메시지까지 건드리면 바로 끄게 되니까요.
 
-## 4. 제출 증거 및 데모 영상
+그래서 세 가지 기준을 먼저 정해 두고 만들었습니다.
 
-| 항목 | 파일 | 설명 |
-|---|---|---|
-| **소스 코드 저장소** | https://github.com/atozuser0224/pulseroute | 공개 저장소 (`master`, 개인정보·시크릿 제외) |
-| **실제 작동 데모 영상** | [`submission/pulseroute_final_demo.mp4`](pulseroute_final_demo.mp4) | 100% 가상 데이터(`김민준`)·순수 실제 앱 화면(자막/가짜 배너 없음). AI 대기 시간만 컷 편집. `SILENT` → `NO_CHANGE` → `ACTION_PROPOSED`(diff 모달 `확정하기`) → 내일 새 약속 자동 추가 → `HOLD` 근거대화/답장초안 → 직접 채팅 질의 답변 → 경로·플러그인·설정 탭. |
-| **합성 시나리오 trace 6건** | [`submission/evidence/`](evidence/README.md) | `ACTION_PROPOSED` 승인, `SILENT`, `NO_CHANGE`, `HOLD`, 거절(`REJECTED`) → 프로필 B 재제안 trace 원문 |
-| **브라우저 시뮬레이션 보고서** | [`docs/SIMULATION_REPORT_2026-12-20.md`](../docs/SIMULATION_REPORT_2026-12-20.md) | 20개 사용자 시나리오 · 스크린샷 29장 |
+1. **기본은 조용히 넘기기**
+   나랑 상관없는 단톡방 대화나 중복 확인 메시지는 일정표도 건드리지 않고 알림도 띄우지 않습니다. `SILENT`, `NO_CHANGE`, `HOLD`로 조용히 기록만 남깁니다.
+2. **시간·거리 계산은 코드가 맡기**
+   이동 시간이나 출발 시각, 지각 여부, 뒤 일정 충돌을 LLM한테 맡기면 숫자가 틀릴 때가 있습니다. 이 부분은 `backend/routing.py`, `backend/scheduler.py`, `backend/adherence.py`에서 직접 계산하고 에이전트는 그 결과를 받아서 씁니다.
+3. **중요한 변경은 물어보고 반영하기**
+   수업이나 고정 약속(HARD), 장소 변경, 취소는 바로 바꾸지 않고 변경 전후 비교 모달과 답장 초안을 보여 준 뒤 사용자가 확정해야 반영됩니다. 안전하게 되돌릴 수 있는 변경만 자동 반영하고, 모든 반영은 되돌리기(`undo`)가 됩니다.
 
 ---
 
-## 5. 핵심 5개 시나리오 결과
+## 어떻게 동작하나
 
-| # | 시나리오 | 입력 알림 예시 | 결정 | 동작 |
+전체 흐름은 단순합니다.
+
+- 알림이 `/api/notifications/ingest`로 들어오면 OpenGateway Decisions API(`sionic-ai/jev-omni`)가 소음인지, 정보 부족인지, 실제 일정 변경인지 먼저 가볍게 거릅니다.
+- 일정과 관련 있으면 LangChain Deep Agents(`deepseek/deepseek-v4.1-flash-eco`)가 도구를 불러 현재 시간표, 이전 거절 이력, 방별 대화 맥락, 실제 경로를 조회해서 변경안과 답장 초안을 만듭니다.
+- 장소는 네이버 지도에서 실제로 확인되는 곳만 허용합니다. 없는 장소는 저장을 막고, 모호한 장소나 시간은 `HOLD`로 물어봅니다.
+- 방별 대화는 `chat_rooms/` 아래에 따로 쌓아서 근거 대화로 꺼내 쓰고, 거절 사유는 `action_history`에 남겨 다음 제안에 반영합니다.
+- 백엔드는 FastAPI와 SSE(`/api/events`)로 웹 화면(PWA)과 Android 알림 수집기(`android-collector/`)를 바로 동기화합니다.
+
+API 키가 없어도 `AGENT_MODE=mock`, `ROUTING_MODE=mock` 설정으로 로컬 폴백이 돌아가서 핵심 시나리오 5개는 오프라인으로도 그대로 재현됩니다.
+
+---
+
+## 핵심 시나리오
+
+| # | 상황 | 입력 알림 예시 | 결정 | 처리 내용 |
 |---|---|---|---|---|
-| 01 | 장소 변경 + 동선 재계산 | 민수: "7시 저녁 약속 천안역 말고 신부동 터미널로 바꿀 수 있어?" | `ACTION_PROPOSED` | 이동 시간 재계산 + 변경 전후 diff 모달 + 답장 초안, 승인 후 반영 |
-| 02 | 단톡방 빈말·타인 대화 | 지훈: "언제 밥 한번 먹자 ㅋㅋ 영수야 너 내일 6시 강남이지?" | `SILENT` | 사용자 무관 대화로 개입 없음, 시간표 불변 |
-| 03 | 중복 확인 알림 | 민수: "오늘 7시에 천안역 저녁 약속 잊지 않았지?" | `NO_CHANGE` | 이미 확정된 일정으로 변경 없음 |
-| 04 | 정보 부족 보류 | 수진: "내일 저녁에 시간 돼? 잠깐 보자" | `HOLD` | 임의 등록 대신 근거 대화 + 확인 질문 답장 초안 제공 |
-| 05 | 거절 이력 반영 | 1차 거절 사유 기록 → 재확인 알림 | `REJECTED` → `ACTION_PROPOSED` | 거절 사유·선호(프로필 B) 반영 재제안 |
+| 01 | 장소 변경 | 민수: "7시 저녁 약속 천안역 말고 신부동 터미널로 바꿀 수 있어?" | `ACTION_PROPOSED` | 이동 시간 재계산, 변경 전후 비교 모달과 답장 초안 생성, 승인 시 반영 |
+| 02 | 단톡방 잡담 | 지훈: "언제 밥 한번 먹자 ㅋㅋ 영수야 너 내일 6시 강남이지?" | `SILENT` | 무관한 대화로 판단, 개입 없음 |
+| 03 | 중복 확인 | 민수: "오늘 7시에 천안역 저녁 약속 잊지 않았지?" | `NO_CHANGE` | 이미 확정된 일정이라 변경 없음 |
+| 04 | 정보 부족 | 수진: "내일 저녁에 시간 돼? 잠깐 보자" | `HOLD` | 임의 등록하지 않고 근거 대화와 확인 질문 초안 준비 |
+| 05 | 거절 후 재제안 | 1차 제안을 거절하고 선호 사유 기록 후 재확인 알림 | `REJECTED` → `ACTION_PROPOSED` | 거절 사유와 프로필 B(택시 허용·여유 5분)를 반영해 다시 계산 |
 
 ---
 
-## 6. 검증 결과
+## 테스트하면서 찾고 고친 것들
 
-- **단위·회귀 테스트**: `.\.venv\Scripts\python.exe -m pytest -q` → **221 passed**
-- **장소·경로 테스트**: `tests/test_places.py`, `tests/test_routing.py` → **17 passed**
-- **실전 라이브 E2E** (격리 DB, `AGENT_MODE=auto`, `DECISION_MODEL=sionic-ai/jev-omni`, `ROUTING_MODE=auto`): **16 / 16 PASS**
-  - 실전 테스트로 발견·수정한 버그:
-    - `backend/agent/appointment_nlu.py`: 한국어 일반 어구(`바로`, `알려주시면`) 장소 오탐 수정
-    - `backend/agent/deep_agent.py`: 장소 확인 질문 문장 미확인 안내 덮어쓰기 방지
-    - `backend/routing.py`: `"천안종합터미널"` → 본 터미널(`천안시외버스터미널`) 우선 선택(주차장/부속 시설 감점)
+자동 테스트 외에 격리된 임시 DB에 라이브 AI(`AGENT_MODE=auto`, `DECISION_MODEL=sionic-ai/jev-omni`, `ROUTING_MODE=auto`)를 붙여 16개 E2E 시나리오를 직접 돌려 봤습니다. 전부 통과했지만 중간에 실제 버그도 세 개 잡았습니다.
+
+- **한국어 일반 단어를 장소로 착각하던 문제** (`backend/agent/appointment_nlu.py`)
+  "일정표에 바로 잡아줄게"에서 `바로`를 `바`+`로`로 쪼개 장소로 잡거나, "알려주시면"의 `-면` 어미를 면 단위로 오해했습니다. 한 글자 접미사 매칭을 막고 연결·조건 어미 예외와 단어 경계를 추가해 고쳤습니다.
+- **장소 확인 질문까지 미확인 장소 안내로 덮어쓰던 문제** (`backend/agent/deep_agent.py`)
+  AI가 "어디서 만나기로 했어?"처럼 정상적으로 되묻는 문장까지 장소 검증 로직이 덮어쓰던 걸 확인 질문 예외 처리로 막았습니다.
+- **터미널 검색 시 주차장이 먼저 선택되던 문제** (`backend/routing.py`)
+  "천안종합터미널"을 검색했을 때 `천안시외버스터미널` 대신 `천안종합터미널버스전용주차장`이 올라오던 걸 수정해 본 시설이 먼저 선택되도록 했습니다.
+
+현재 검증 결과는 아래와 같습니다.
+
+- 전체 회귀 테스트 (`pytest -q`): `221 passed`
+- 장소·경로 테스트 (`tests/test_places.py`, `tests/test_routing.py`): `17 passed`
+- 라이브 E2E 16개 시나리오: `16 / 16` 통과
 
 ---
 
-## 7. 로컬 실행 방법
+## 데모 영상에 들어 있는 내용
+
+`pulseroute_final_demo.mp4`는 자막이나 별도 그래픽을 얹지 않고 가상 데이터(`김민준`)로 실제 앱 화면을 그대로 녹화한 뒤 AI가 응답을 기다리는 구간만 잘라 낸 영상입니다.
+
+- 00:00 — 오늘 일정 타임라인과 자동 생성된 실시간 버스 이동 블록(87번·201번)
+- 00:07 — 중복 확인 알림(`NO_CHANGE`)과 장소 변경 분석, 실제 2턴 근거 대화 카드
+- 00:11 — `시간표 변경 전체 비교` 모달(`천안역 경부선` → `천안시외버스터미널`, 이동 `17:35~18:00`) 확정 클릭
+- 00:15 — 시간표 반영 토스트
+- 00:23 — 내일 탭에 `이서연 약속 (18:00~19:00 · 교보문고 천안점)` 실시간 추가
+- 00:26 — 확정 내역 2건과 `최수진` HOLD 확인 카드(근거 대화, 요일 칩, 답장 초안 공유·복사)
+- 00:30 — 채팅창에 직접 `"오늘이랑 내일 바뀐 일정 정리해줘"` 입력 후 AI 답변 수신
+- 00:38 — 경로 탭, 플러그인 목록 탭
+
+---
+
+## 실행 방법
 
 ```powershell
 uv venv --python 3.11 .venv
@@ -80,15 +98,4 @@ Copy-Item .env.example .env
 uvicorn backend.main:app --host 0.0.0.0 --port 8000
 ```
 
-- API 키 없이도 `AGENT_MODE=mock`, `ROUTING_MODE=mock` 폴백으로 5개 핵심 시나리오를 완전 오프라인 재현할 수 있습니다.
-- OpenGateway 키 및 NCP 지도 키를 `.env`에 넣으면 라이브 AI 판단·실제 네이버 지도/경로로 동작합니다.
-
----
-
-## 8. 제출 전 확인 체크리스트
-
-- [x] 개인정보·로컬 운영 DB(`pulseroute.db`, `users/`, `chat_rooms/`, `traces/*.json`, `app_logs.jsonl` 등) 삭제 및 `.gitignore` 차단 완료
-- [x] 원격 서버(`oracle-hermes`) 최신 코드 배포 및 `healthy` 확인
-- [x] 최종 데모 영상(`submission/pulseroute_final_demo.mp4`) 및 제출 문서(`submission/SUBMISSION.md`) 생성
-- [ ] AIFactory 제출 페이지 + Luma 등록 확인 및 GitHub 저장소 업로드(필요 시)
-- [ ] 네이버 클라우드 플랫폼(NCP) 콘솔 Web 서비스 URL에 시연/배포 도메인 등록 확인 (지도 타일 표시용)
+`.env`에 OpenGateway 키와 NCP 지도 키를 넣으면 라이브 모드로 동작하고, 키 없이 실행하면 로컬 폴백 모드로 돌아갑니다.
