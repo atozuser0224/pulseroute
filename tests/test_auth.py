@@ -94,6 +94,24 @@ def test_auth_required_hook_trigger_checks_shared_secret(client):
         )
         assert unset.status_code == 401
 
+    with _override_settings(AUTH_REQUIRED=False, HOOK_SHARED_SECRET="regression-hook-secret"):
+        missing = client.post("/api/hooks/trigger", json=payload)
+        assert missing.status_code == 401
+
+        wrong = client.post(
+            "/api/hooks/trigger",
+            json=payload,
+            headers={"X-Hook-Secret": "wrong"},
+        )
+        assert wrong.status_code == 401
+
+        accepted = client.post(
+            "/api/hooks/trigger",
+            json=payload,
+            headers={"X-Hook-Secret": "regression-hook-secret"},
+        )
+        assert accepted.status_code == 200, accepted.text
+
 
 def test_security_headers_are_present(client):
     with _override_settings(AUTH_REQUIRED=True):

@@ -85,7 +85,7 @@ uv pip install -r requirements-dev.txt
 .\.venv\Scripts\python -m pytest -q
 ```
 
-Linux/macOS에서는 `source .venv/bin/activate` 후 `python -m pytest -q`를 실행합니다. `pytest.ini`가 `tests/`를 대상으로 하며, `tests/conftest.py`는 임시 디렉터리에서 `AGENT_MODE=mock`, `ROUTING_MODE=mock`, `AUTOMATION_ENABLED=false`로 백엔드를 격리합니다. 현재 기준선은 **221 passed, 0 failed**입니다(2026-12-21, `.venv/Scripts/python -m pytest -q`). 테스트는 27개 파일로 구성되며 `test_agent_core.py`·`test_platform_features.py`·`test_ops_hardening.py`·`test_chat_evidence.py`·`test_places.py`·`test_decision_model.py` 등에서 에이전트 코어·관측·운영 보완(로그 마스킹·회전, 침묵 결정 정리, 비동기 통화 전사, 알림 노이즈/판단 모델 필터, 채팅 근거/생각 저장, 네이버 지도 실제 장소 검증, OpenGateway Decisions 판단 모델 연동)을 검증합니다.
+Linux/macOS에서는 `source .venv/bin/activate` 후 `python -m pytest -q`를 실행합니다. `pytest.ini`가 `tests/`를 대상으로 하며, `tests/conftest.py`는 임시 디렉터리에서 `AGENT_MODE=mock`, `ROUTING_MODE=mock`, `AUTOMATION_ENABLED=false`로 백엔드를 격리합니다. 현재 기준선은 **223 passed, 0 failed**입니다(2026-12-22, `.venv/Scripts/python -m pytest -q`). 테스트는 28개 파일로 구성되며 `test_agent_core.py`·`test_platform_features.py`·`test_ops_hardening.py`·`test_chat_evidence.py`·`test_places.py`·`test_decision_model.py` 등에서 에이전트 코어·관측·운영 보완(로그 마스킹·회전, 침묵 결정 정리, 비동기 통화 전사, 알림 노이즈/판단 모델 필터, 채팅 근거/생각 저장, 네이버 지도 실제 장소 검증, OpenGateway Decisions 판단 모델 연동)을 검증합니다.
 
 ### 주요 환경 변수
 
@@ -113,7 +113,7 @@ Linux/macOS에서는 `source .venv/bin/activate` 후 `python -m pytest -q`를 �
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | 없음 | Google 로그인(OAuth) 활성화 시 |
 | `LANGSMITH_API_KEY` | 없음 | 있으면 `traces/*.json` 외 원격 추적 업로드 |
 
-`auto_apply`(안전한 변경 자동 반영)는 환경 변수가 아니라 사용자별 자동화 설정이며 **기본값은 켜짐(true)**입니다. 다만 실제 자동 반영은 `backend/policy.py`가 허용한 안전 범주(TRAVEL 전용 변경, `time.event_ended` 완료 처리, `location.updated`/`time.departure_window`의 SOFT 일정 시작·종료·상태 변경, `time.adherence_check`의 SOFT 일정 시작·종료·상태 변경, `notification.received`의 신뢰도 0.9 이상 SOFT 새 약속 추가)로 제한되고, HARD 약속·장소·제목·날짜 변경과 취소는 승인 대기로 남습니다. `time.event_ended`에서 현재 위치가 신선하고 약속 장소에서 멀면 임의 완료 처리하지 않고 `HOLD`로 참석 여부를 묻습니다.
+`auto_apply`(안전한 변경 자동 반영)는 환경 변수가 아니라 사용자별 자동화 설정이며 **기본값은 켜짐(true)**입니다. 다만 실제 자동 반영은 `backend/policy.py`가 허용한 안전 범주(TRAVEL 전용 변경, `time.event_ended` 완료 처리, `location.updated`/`time.departure_window`의 SOFT 일정 시작·종료·상태 변경, `time.adherence_check`의 SOFT 일정 시작·종료·상태 변경, `notification.received`의 신뢰도 0.9 이상 SOFT 새 약속 추가)로 제한되고, HARD 약속·장소·날짜 변경과 취소·삭제는 코드 불변식으로 항상 승인 대기로 남습니다. `time.event_ended`에서 현재 위치가 신선하고 약속 장소에서 멀면 임의 완료 처리하지 않고 `HOLD`로 참석 여부를 묻습니다.
 
 ---
 
@@ -290,7 +290,7 @@ flowchart LR
 - `backend/adherence.py`: 결정론적 일정 준수 엔진. 활성 비-TRAVEL 블록을 현재 위치·시각·프로필과 비교해 `ON_TRACK`, `ARRIVED`, `ATTENDED`, `AT_RISK`(시작 전, ETA 지연), `LATE`(진행 중, 목적지 미도착), `MISSED`(종료 후, 신선한 위치인데 목적지 밖), `STALE_LOCATION`(기기 위치 30분 경과), `UNKNOWN`, `SKIPPED`를 판정합니다. 도착 반경 250m(좌표 haversine, 라벨 폴백), 위치 신선도 30분, 전망 4시간, 종료 후 조회 60분. 기존 scheduler 경로 계획으로 현재 위치 기준 ETA·지연 분·5분 올림 제안 시작(기존 소요 시간 유지)을 계산합니다(Naver live, mock/오프라인은 결정론 폴백).
 - `backend/automation.py`: `time.adherence_check` 훅을 체크포인트별로 생성하고, `location.updated`/`time.departure_window`도 준수 엔진을 사용해 진행 중 일정까지 고려합니다(조치가 필요한 가장 이른 일정 우선, 없으면 가장 이른 예정 일정). `AT_RISK`/`LATE`에서 SOFT 블록은 도달 가능한 ETA로 시작/종료 시각을 자동 조정하고 상태를 `DELAYED`로 바꾸며 현재 위치에서 이동 블록을 재구성합니다. HARD 블록은 시각을 유지하고 가장 빠른 이동 블록으로 재구성하며 ETA·지연·경로(필요 시 택시) 요약 경고를 냅니다. 변경이 없으면 `NO_CHANGE`를 반환해 중복 알림을 막습니다. `time.adherence_check` 승인 시 기존 현재-origin 이동 계획을 보존합니다.
 - `backend/policy.py`: `evaluate_auto_apply()`가 자동 반영 가능 여부를 판정합니다. 허용 범주는 ▲ TRAVEL 전용 변경 ▲ `time.event_ended`의 상태만 `COMPLETED` 변경 ▲ `location.updated`/`time.departure_window`/`time.adherence_check`에서 변경된 비-TRAVEL 블록이 모두 SOFT이고 `start_time`/`end_time`/`status`만 바뀐 경우 ▲ `notification.received`에서 신뢰도 0.9 이상 SOFT 새 약속 추가(기존 비-TRAVEL 변경 없음·비-TRAVEL 삭제 없음)입니다. HARD 약속 시각 변경, 장소·제목·날짜 변경, 취소는 승인 대기(PENDING)로 남습니다.
-- **판단 모델의 적용 범위**: 알림 프리체크는 명백한 노이즈/서비스/잡담을 키워드 대신 `jev-omni`의 인텐트·`directed_to_user`·`has_concrete_plan` 확률로 조용히 넘기고, 약속 의도가 있으면 Deep Agent가 놓친 경우에도 결정론 추출로 이어 `HOLD` 질문 또는 새 약속 등록까지 진행합니다. 채팅 새 약속 전처리도 모델 인텐트로 게이트합니다. 일정 종료 훅은 모델의 미참석 확률이 높으면 자동 완료 대신 확인 질문으로 전환합니다. 자동 반영 정책은 HARD 변경·삭제·취소·필수값 누락을 코드 불변식으로 막은 뒤, 허용 목록 밖의 SOFT/이동 변경에 한해 모델의 `safe_to_apply`·`reversible` 확률이 임계값 이상이고 `DANGEROUS`가 아니면 자동 반영합니다.
+- **판단 모델의 적용 범위**: 알림 프리체크는 명백한 노이즈/서비스/잡담을 키워드 대신 `jev-omni`의 인텐트·`directed_to_user`·`has_concrete_plan` 확률로 조용히 넘기고, 약속 의도가 있으면 Deep Agent가 놓친 경우에도 결정론 추출로 이어 `HOLD` 질문 또는 새 약속 등록까지 진행합니다. 채팅 새 약속 전처리도 모델 인텐트로 게이트합니다. 일정 종료 훅은 모델의 미참석 확률이 높으면 자동 완료 대신 확인 질문으로 전환합니다. 자동 반영 정책은 HARD 변경·장소 변경·날짜 변경·삭제·취소·필수값 누락을 코드 불변식으로 막은 뒤, 허용 목록 밖의 SOFT/이동 변경에 한해 모델의 `safe_to_apply`·`reversible` 확률이 임계값 이상이고 `DANGEROUS`가 아니면 자동 반영합니다.
 - 자동 반영된 결정은 `action_history`에 `APPROVED`로 기록되고 `AUTO_APPLIED` 알림으로 전달되어 Android에서 `되돌리기`(`POST /api/decisions/{id}/undo`)가 가능합니다.
 - 프로액티브 알림: `GET /api/proactive/alerts`가 백그라운드 틱과 훅 사이클을 실행해 `ACTION_PROPOSED`, `HOLD`, `AUTO_APPLIED`, `BRIEFING`, `EVENING_REVIEW`(KST 20:00~23:30 1일 1회), `TRANSIT_GUIDANCE`, `DEPARTURE_NUDGE`, `PERSONA_ASK`를 `since` 이후분으로 중복 제거해 반환합니다(`since` 포함, `limit` 상한). 응답은 `{ok, cursor, alerts, processed}`, 각 알림은 `{id, kind, decision_id, decision_type, title, body, reply_draft, created_at}`입니다.
 - 에이전트는 위 계산을 직접 수행하지 않고 도구 결과를 인용합니다. LLM이 만든 숫자는 일정 확정에 사용되지 않습니다.
@@ -381,7 +381,7 @@ flowchart LR
 | 신규 구현 | `backend/` | FastAPI API, SQLite 영속화·마이그레이션, Deep Agents 오케스트레이션, 결정론적 경로·스케줄·준수 엔진, 자동 재계획, 정책 가드, 인증/멀티유저, 자동화 데몬 | 신규 코드 |
 | 신규 구현 | `frontend/` | 시간표·준수 배지/배너·제안 승인·채팅 스트림·플러그인·설정을 제공하는 웹 UI | 신규 코드 |
 | 신규 구현 | `android-app/` | 알림 수집, 백그라운드 승인/거절, 인라인 답장, 백그라운드 실시간 위치 추적, WebView, 실험실 기능 | 신규 코드 |
-| 신규 구현 | `tests/` | 경로·스케줄·시나리오·정책·인증·DB 마이그레이션·모호성·프로액티브·약속 추출·위치·준수·운영 하드닝·채팅 근거/생각·네이버 지도 장소 검증·OpenGateway 판단 모델 회귀 테스트 221개, 27개 파일(`pytest.ini`, `requirements-dev.txt`) | 신규 코드 |
+| 신규 구현 | `tests/` | 경로·스케줄·시나리오·정책·인증·DB 마이그레이션·모호성·프로액티브·약속 추출·위치·준수·운영 하드닝·채팅 근거/생각·네이버 지도 장소 검증·OpenGateway 판단 모델 회귀 테스트 223개, 28개 파일(`pytest.ini`, `requirements-dev.txt`) | 신규 코드 |
 | 고정 시드 | `data/` | `profiles.json`, `initial_schedule.json`, `scenarios.json` | 데모 재현용 픽스처 |
 | 실행 산출물 | `pulseroute.db`, `users/`, `traces/`, `app_logs.jsonl` | SQLite DB·사용자 DB·추적·앱 로그 | 런타임 생성물, Git 추적 제외 |
 

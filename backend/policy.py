@@ -232,6 +232,13 @@ def _hard_invariant_violation(decision: dict[str, Any]) -> str:
             and str(old.get("status") or "").upper() != "CANCELED"
         ):
             return "auto-apply denied: cancellations require explicit approval"
+        if (
+            _flexibility(old) != "TRAVEL"
+            and old.get("location_name") != new.get("location_name")
+        ):
+            return "auto-apply denied: location changes require explicit approval"
+        if _flexibility(old) != "TRAVEL" and old.get("date") != new.get("date"):
+            return "auto-apply denied: date changes require explicit approval"
     return ""
 
 
@@ -252,7 +259,7 @@ def _model_auto_apply(
     reversible = float(verdict.get("reversible") or 0.0)
     risk = str(verdict.get("risk") or "")
     risk_probability = float(verdict.get("risk_probability") or 0.0)
-    model_name = str(verdict.get("model") or "decider-4b")
+    model_name = str(verdict.get("model") or "sionic-ai/jev-omni")
     dangerous = risk == "DANGEROUS" and risk_probability >= 0.60
     if (
         not dangerous

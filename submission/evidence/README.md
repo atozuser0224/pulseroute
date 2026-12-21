@@ -8,6 +8,7 @@
 - 경로 계산: `ROUTING_MODE=mock` (API 키 없이 재현되는 천안 로컬 테이블)
 - DB: 시드 초기화 후 시나리오별 독립 실행 (`data/profiles.json`, `data/initial_schedule.json`)
 - 기준일: 2026-12-15 (시드 일정은 실행일 기준으로 자동 이동)
+- 참고: 이 6건은 `sionic-ai/jev-omni` 판단 모델 레이어 및 네이버 실장소 검증 강화를 붙이기 전 기본 `deepagents_live` + `ROUTING_MODE=mock` 조건에서 생성된 합성 기준선 기록입니다. 따라서 JSON 내에는 `jev-omni`·`search_naver_places` 호출 필드가 없으며, 해당 기능은 최신 회귀 테스트(`tests/test_decision_model.py`, `tests/test_places.py`)로 검증합니다.
 
 ## 파일 목록
 

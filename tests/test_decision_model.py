@@ -350,6 +350,24 @@ def test_policy_uses_decision_model_only_inside_hard_invariants(monkeypatch):
     assert "HARD" in reason
     assert called["n"] == 0
 
+    soft_loc_after = [{**soft_before[0], "location_name": "신부동 터미널"}]
+    allowed, reason = policy.evaluate_auto_apply(
+        "notification.received",
+        {"decision_type": "ACTION_PROPOSED", "before_blocks": soft_before, "after_blocks": soft_loc_after, "confidence": 0.99},
+    )
+    assert allowed is False
+    assert "location" in reason
+    assert called["n"] == 0
+
+    soft_date_after = [{**soft_before[0], "date": "2026-12-20"}]
+    allowed, reason = policy.evaluate_auto_apply(
+        "notification.received",
+        {"decision_type": "ACTION_PROPOSED", "before_blocks": soft_before, "after_blocks": soft_date_after, "confidence": 0.99},
+    )
+    assert allowed is False
+    assert "date" in reason
+    assert called["n"] == 0
+
 
 def test_room_relationship_uses_decision_model_choice(monkeypatch):
     monkeypatch.setattr(

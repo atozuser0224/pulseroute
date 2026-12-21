@@ -548,7 +548,7 @@
 | 항목 | 결과 |
 |---|---|
 | `node --check frontend/app.js frontend/pi_chat.js frontend/sw.js` | OK |
-| `.venv/Scripts/python.exe -m pytest -q` | **221 passed** |
+| `.venv/Scripts/python.exe -m pytest -q` | **223 passed** (2026-12-22 기준; 시뮬레이션 당시 221 passed) |
 | 장소 API — 존재하지 않는 장소 | HTTP 400 및 오류 메시지 확인 |
 | 장소 API — “공주대 천안캠” | `국립공주대학교 천안캠퍼스`로 저장 확인 |
 | 브라우저 | Chromium 430×932에서 20개 시나리오, 29장 캡처, 수집 화면 가로 overflow 없음 |

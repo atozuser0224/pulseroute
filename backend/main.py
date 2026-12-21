@@ -141,6 +141,8 @@ async def auth_guard_middleware(request: Request, call_next):
         and bool(configured_hook_secret)
         and hmac.compare_digest(supplied_hook_secret, configured_hook_secret)
     )
+    if path == "/api/hooks/trigger" and configured_hook_secret and not hook_secret_ok:
+        return JSONResponse(status_code=401, content={"detail": "Invalid hook secret"})
     if (
         settings.AUTH_REQUIRED
         and path.startswith("/api/")
