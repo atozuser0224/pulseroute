@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>PulseRoute (하루) — 심사위원 빠른 안내</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    background: #f8fafc; color: #0f172a; line-height: 1.55;
+    word-break: keep-all;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 40px 24px 60px; }
+  header {
+    border-top: 6px solid #1e3a5f; background: #ffffff;
+    border-left: 1px solid #cbd5e1; border-right: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1;
+    border-radius: 0 0 10px 10px; padding: 28px 32px; margin-bottom: 24px;
+  }
+  .kicker { font-size: 12.5px; font-weight: 700; color: #1e3a5f; letter-spacing: 0.06em; margin-bottom: 6px; }
+  h1 { font-size: 30px; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
+  .sub { font-size: 15.5px; color: #334155; }
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;
+    margin-top: 20px;
+  }
+  .kpi {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-top: 3px solid #1e3a5f;
+    border-radius: 6px; padding: 12px 14px; text-align: center;
+  }
+  .kpi .v { font-size: 22px; font-weight: 800; color: #0f172a; }
+  .kpi .l { font-size: 12px; color: #475569; margin-top: 2px; }
+  h2 { font-size: 17px; font-weight: 800; color: #1e3a5f; margin: 24px 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .card {
+    display: block; text-decoration: none; color: inherit;
+    background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 18px 20px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .card:hover { border-color: #1e3a5f; box-shadow: 0 6px 18px rgba(30,58,95,0.08); }
+  .card.primary { border: 2px solid #1e3a5f; background: #eff6ff; }
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px;
+    border-radius: 4px; background: #1e3a5f; color: #fff; margin-bottom: 8px;
+  }
+  .badge.sub { background: #e2e8f0; color: #334155; }
+  .card h3 { font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+  .card p { font-size: 13px; color: #475569; }
+  .box {
+    background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 18px 22px; margin-top: 12px;
+  }
+  pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 6px; padding: 12px 14px;
+    font-size: 12.5px; overflow-x: auto; margin-top: 8px; line-height: 1.5;
+  }
+  ul { padding-left: 18px; font-size: 13.5px; color: #334155; }
+  li { margin-bottom: 5px; }
+  footer { margin-top: 28px; font-size: 12.5px; color: #64748b; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">2026 LANGCHAIN PERSONAL AGENT HACKATHON</div>
+    <h1>PulseRoute (하루) 제출물 빠른 안내</h1>
+    <p class="sub">카톡·문자 알림에서 약속 변경을 먼저 알아채고, 이동 시간과 일정 충돌까지 계산해 필요한 순간에만 제안하는 일정·동선 비서</p>
+    <div class="kpis">
+      <div class="kpi"><div class="v">223 passed</div><div class="l">pytest 회귀 테스트 (28개 파일)</div></div>
+      <div class="kpi"><div class="v">16 / 16</div><div class="l">라이브 AI E2E 시나리오</div></div>
+      <div class="kpi"><div class="v">2분 55초</div><div class="l">자막·음성 나레이션 시연 영상</div></div>
+      <div class="kpi"><div class="v">6건</div><div class="l">합성 시나리오 라이브 trace</div></div>
+    </div>
+  </header>
+
+  <h2>먼저 보실 핵심 자료</h2>
+  <div class="grid">
+    <a class="card primary" href="01_PulseRoute_프로젝트_설명서.pdf">
+      <span class="badge">추천 ① · 10쪽</span>
+      <h3>01_PulseRoute_프로젝트_설명서.pdf</h3>
+      <p>문제 정의, 아키텍처 SVG, 5대 시나리오, 개인화 A→B 분기, 버그 수정 5건, 안전 정책 및 검증 요약</p>
+    </a>
+    <a class="card primary" href="04_PulseRoute_데모영상.mp4">
+      <span class="badge">추천 ② · 2분 55초</span>
+      <h3>04_PulseRoute_데모영상.mp4</h3>
+      <p>1280×720 실제 앱 신규 녹화 + 행동→반응 한글 자막 + 한국어 음성 나레이션</p>
+    </a>
+    <a class="card primary" href="evidence/00_실행추적_뷰어.html">
+      <span class="badge">추천 ③ · 인터랙티브</span>
+      <h3>evidence/00_실행추적_뷰어.html</h3>
+      <p>6건의 라이브 trace JSON을 결정 배지·도구 입출력·전후 시간표 diff로 한눈에 탐색</p>
+    </a>
+  </div>
+
+  <h2>부록 · 상세 검증 자료</h2>
+  <div class="grid">
+    <a class="card" href="02_PulseRoute_시뮬레이션_보고서.pdf">
+      <span class="badge sub">부록 · 23쪽</span>
+      <h3>02_PulseRoute_시뮬레이션_보고서.pdf</h3>
+      <p>격리 DB 20개 사용자 시나리오 전체 기록 및 실제 화면 캡처 29장</p>
+    </a>
+    <a class="card" href="03_PulseRoute_기술문서.pdf">
+      <span class="badge sub">부록 · 16쪽</span>
+      <h3>03_PulseRoute_기술문서.pdf</h3>
+      <p>전체 API 엔드포인트, 에이전트 도구 24개, Android 수집기, 배포 가이드</p>
+    </a>
+    <a class="card" href="evidence/00_실행기록_안내.pdf">
+      <span class="badge sub">evidence</span>
+      <h3>evidence/00_실행기록_안내.pdf</h3>
+      <p>합성 시나리오 trace JSON 6건의 실행 조건·결과 요약 및 관련 코드 위치</p>
+    </a>
+  </div>
+
+  <h2>로컬 재현 방법 (API 키 없이 오프라인 가능)</h2>
+  <div class="box">
+    <ul>
+      <li>저장소: <a href="https://github.com/atozuser0224/pulseroute" target="_blank">https://github.com/atozuser0224/pulseroute</a></li>
+      <li><code>.env</code>에 OpenGateway·NCP 키가 없으면 <code>AGENT_MODE=mock</code>, <code>ROUTING_MODE=mock</code> 폴백으로 핵심 5개 시나리오가 그대로 재현됩니다.</li>
+    </ul>
+    <pre>uv venv --python 3.11 .venv
+.\.venv\Scripts\Activate.ps1
+uv pip install -r requirements.txt
+Copy-Item .env.example .env
+uvicorn backend.main:app --host 0.0.0.0 --port 8000</pre>
+  </div>
+
+  <footer>PulseRoute (하루) · 2026 LangChain Personal Agent Hackathon 제출 패키지</footer>
+</div>
+</body>
+</html>

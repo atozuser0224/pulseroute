@@ -1948,7 +1948,24 @@
     for (var i = 0; i < list.length; i++) {
       var msg = list[i];
       if (msg.role === 'system_event') {
-        containerEl.appendChild(el('div', 'chat-sys', msg.content || ''));
+        var sysEl = el('div', 'chat-sys', msg.content || '');
+        var sysDec = msg.attached_decision_id && decisionsById ? decisionsById[msg.attached_decision_id] : null;
+        if (sysDec && sysDec.approval_status === 'APPROVED' && typeof handlers.onUndo === 'function' && (msg.content || '').indexOf('되돌렸어요') === -1) {
+          var sysUndoBtn = el('button', 'chat-appt-btn', '되돌리기');
+          sysUndoBtn.type = 'button';
+          sysUndoBtn.style.marginLeft = '8px';
+          sysUndoBtn.style.padding = '2px 8px';
+          sysUndoBtn.style.fontSize = '11px';
+          (function (did, btn) {
+            btn.addEventListener('click', function () {
+              btn.disabled = true;
+              btn.textContent = '되돌리는 중...';
+              handlers.onUndo(did);
+            });
+          })(sysDec.id, sysUndoBtn);
+          sysEl.appendChild(sysUndoBtn);
+        }
+        containerEl.appendChild(sysEl);
       } else if (msg.role === 'user') {
         hasConversation = true;
         containerEl.appendChild(el('div', 'chat-user', msg.content || ''));

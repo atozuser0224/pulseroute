@@ -467,6 +467,8 @@ def parse_date(text: str, base_date: str | date | datetime) -> str | None:
             target = monday + timedelta(days=7 + weekday)
         elif prefix == "이번주":
             target = monday + timedelta(days=weekday)
+            if target < base:
+                target += timedelta(days=7)
         else:
             delta = (weekday - base.weekday()) % 7
             target = base + timedelta(days=delta)

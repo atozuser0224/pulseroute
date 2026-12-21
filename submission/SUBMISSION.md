@@ -61,7 +61,7 @@ API 키가 없어도 `AGENT_MODE=mock`, `ROUTING_MODE=mock` 설정으로 로컬 
 
 현재 검증 결과는 아래와 같습니다.
 
-- 전체 회귀 테스트 (`pytest -q`): `221 passed`
+- 전체 회귀 테스트 (`pytest -q`): `223 passed` (28개 파일)
 - 장소·경로 테스트 (`tests/test_places.py`, `tests/test_routing.py`): `17 passed`
 - 라이브 E2E 시나리오: `16 / 16` 통과
 
@@ -72,8 +72,8 @@ API 키가 없어도 `AGENT_MODE=mock`, `ROUTING_MODE=mock` 설정으로 로컬 
 시간 안에 다 못 다듬었거나 구조상 한계가 있는 부분도 그대로 적어 둡니다.
 
 - Android `NotificationListenerService` 특성상 내가 직접 보낸 답장(발신 메시지)은 읽히지 않습니다.
-- 알림에서 자동 반영된 결정은 타임라인에 정상 반영되고 API 되돌리기도 되는데, 웹 채팅에는 시스템 이벤트만 남고 "방금 반영 되돌리기" 버튼 카드가 아직 안 뜹니다(채팅으로 직접 만든 약속 카드에는 정상 노출됩니다).
 - 로컬 `localhost` 환경에서는 네이버 지도 콘솔 허용 도메인 제한 때문에 지도 타일만 인증 오류가 납니다. 경로 시간 계산과 모드 전환은 문제없습니다.
+- *(시뮬레이션에서 발견했던 `일요일 "이번 주 토요일" 과거 날짜 계산` 버그와 `자동 반영 알림 웹 채팅 되돌리기 버튼 누락`은 `backend/agent/appointment_nlu.py`, `frontend/pi_chat.js`에서 수정하고 회귀 테스트를 추가해 `223 passed`로 검증했습니다.)*
 
 ---
 
