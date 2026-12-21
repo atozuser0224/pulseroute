@@ -1,6 +1,6 @@
 # 실행 기록 (evidence)
 
-`data/scenarios.json`의 합성 시나리오로 뽑아 둔 trace 6개입니다. 실제 카카오톡 알림이 들어 있던 로컬 `traces/` 파일은 제출물에서 뺐습니다.
+`data/scenarios.json`의 합성 시나리오로 뽑아 둔 trace 6개입니다. 실제 카카오톡 알림이 들어 있던 로컬 `traces/` 파일은 개인정보 때문에 제출물에서 뺐습니다.
 
 ## 실행 조건
 
@@ -20,12 +20,12 @@
 | `05a_profile_a_rejected.json` | 거절 기록 | `ACTION_PROPOSED` → `REJECTED` | `get_user_profile`, `get_current_schedule`, `get_action_history`, `calculate_naver_route` ×2, `simulate_reschedule` | 프로필 A(대중교통·버퍼 20분)안 19:20 제안 거절, 사유 저장 |
 | `05b_profile_b_reproposal.json` | 거절 반영 재제안 | `ACTION_PROPOSED` (`PENDING`) | `get_user_profile`, `get_current_schedule`, `get_action_history`, `get_conversation_history`, `get_current_schedule`, `calculate_naver_route`, `simulate_reschedule` | 프로필 B(택시 허용·버퍼 5분, 존댓말)로 재계산, 저녁 19:00·운동 21:00 유지 |
 
-각 JSON에는 입력 알림(`notification`), 활성 프로필(`profile`), 호출한 도구 입출력(`tool_calls`), 결정 이유·근거·변경 전후 시간표·답장 초안(`decision`)이 그대로 남아 있습니다. 승인·거절된 `01`, `05a`는 최종 상태(`approval_status`, `reject_reason`, `outcome_updated_at`)까지 갱신돼 있습니다.
+각 JSON에는 입력 알림(`notification`), 활성 프로필(`profile`), 호출한 도구 입출력(`tool_calls`), 결정 이유·근거·변경 전후 시간표·답장 초안(`decision`)이 그대로 남아 있습니다. 승인·거절된 `01`, `05a`는 `decision.approval_status`, `decision.reject_reason`, 최상위 `outcome_updated_at`까지 갱신돼 있습니다.
 
 ## 관련 코드
 
-- `backend/agent/deep_agent.py` — 알림 에이전트 실행 (`run_notification_agent`)
-- `backend/agent/tools.py` — 도구 세트 (`NOTIFICATION_TOOLS`)
-- `backend/agent/prompts.py` — 시스템 프롬프트 (`NOTIFICATION_SYSTEM_PROMPT`)
-- `backend/tracer.py` — trace 저장 및 상태 갱신
-- `backend/main.py` — 승인·거절 처리 (`_approve_decision`, `_reject_decision`)
+- `backend/agent/deep_agent.py`: 알림 에이전트 실행 (`run_notification_agent`)
+- `backend/agent/tools.py`: 도구 세트 (`NOTIFICATION_TOOLS`)
+- `backend/agent/prompts.py`: 시스템 프롬프트 (`NOTIFICATION_SYSTEM_PROMPT`)
+- `backend/tracer.py`: trace 저장 및 상태 갱신
+- `backend/main.py`: 승인·거절 처리 (`_approve_decision`, `_reject_decision`)

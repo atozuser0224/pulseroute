@@ -4,7 +4,7 @@
 
 PulseRoute(제품명 **하루**)는 KakaoTalk·Samsung Messages 알림을 읽어 약속의 변경·새 약속을 감지하고, 이동 시간과 기존 일정에 미치는 영향을 계산한 뒤 **필요한 순간에만** 일정 패치를 제안하거나 안전하고 되돌릴 수 있는 변경을 자동 반영하는 개인 일정·동선 에이전트입니다. 현재 위치와 ETA로 일정 준수 여부를 결정론적으로 점검해 지각 위험 시 SOFT 일정은 자동으로 미루고 HARD 일정은 시각을 유지한 채 지연 경고와 최적 동선을 제시합니다. **판단은 OpenGateway Decisions API(`sionic-ai/jev-omni`)가 `noul`/`choice`/`score` 확률·선택·점수로 답하고, 코드는 날짜·장소 추출, 경로 산술, 임계값, HARD 일정 보호 같은 안전 불변식을 담당합니다.** 채팅 LLM은 최종 문장과 도구 호출을 만들고, 판단 모델이 꺼져 있거나 호출에 실패하면 기존 결정론 폴백으로 동작합니다.
 
-해커톤 프로토타입에서 출발했지만 현재 저장소는 인증·멀티유저, 플러그인 카탈로그, Android 알림 수집기, 이벤트 훅 자동화, 회귀 테스트를 포함한 실사용 지향 코드베이스입니다. 제품·기술 방향은 [docs/DIRECTION.md](docs/DIRECTION.md)를 참고하세요.
+해커톤 프로토타입으로 시작했지만 인증·멀티유저, 플러그인 카탈로그, Android 알림 수집기, 이벤트 훅 자동화, 회귀 테스트까지 붙여 둔 저장소입니다. 제품·기술 방향은 [docs/DIRECTION.md](docs/DIRECTION.md)에 따로 정리해 뒀습니다.
 
 ---
 
@@ -17,17 +17,17 @@ PulseRoute(제품명 **하루**)는 KakaoTalk·Samsung Messages 알림을 읽어
 3. 일정 변경안과 답장 초안을 함께 제시하고, 사용자의 승인·거절을 이력으로 반영합니다.
 4. 이동 블록·유연 일정·고신뢰 새 약속·완료 처리와 지각 시 SOFT 일정 시각 조정처럼 안전하고 되돌릴 수 있는 변경은 기본 자동 반영하고, 중요 일정 변경·취소는 승인 후 반영합니다.
 
-### 3대 절대 원칙
+### 핵심 원칙
 
 | 원칙 | 의미 | 구현 근거 |
 |---|---|---|
-| **Silence by Default** | 확신이 없거나 사용자와 무관한 대화에는 개입하지 않는다. 기본값은 침묵이다. | `SILENT`·`NO_CHANGE`·`HOLD` 결정으로 조용히 기록하고, 사용자에게 알림을 띄우지 않는다. |
-| **Deterministic Math** | 시간·거리·재배치·준수 판단을 LLM에 맡기지 않는다. | `backend/routing.py`·`backend/scheduler.py`·`backend/adherence.py`가 이동 시간, 일정 diff, ETA 기반 지각/미참석 판정과 지각 경고를 계산하고, 에이전트는 도구 호출 결과만 사용한다. |
-| **Human-in-the-Loop** | 일정은 시스템이 임의로 확정하지 않는다. | `ACTION_PROPOSED`는 승인 대기 상태로 저장되고, 승인·거절 이력이 `action_history`에 남아 다음 제안에 반영된다. 자동 반영은 `backend/policy.py`가 허용한 안전·가역 범주만 통과하며, 모든 자동 반영은 `AUTO_APPLIED` 알림으로 되돌리기를 제공하고 중요 일정(HARD)·장소 변경·취소는 승인 대기로 남긴다. |
+| **기본은 침묵 (Silence by Default)** | 확신이 없거나 사용자와 무관한 대화에는 개입하지 않습니다. | `SILENT`·`NO_CHANGE`·`HOLD` 결정으로 조용히 기록하고, 사용자에게 알림을 띄우지 않습니다. |
+| **시간·경로 계산은 코드로 (Deterministic Math)** | 시간·거리·재배치·준수 판단을 LLM에 맡기지 않습니다. | `backend/routing.py`·`backend/scheduler.py`·`backend/adherence.py`가 이동 시간, 일정 diff, ETA 기반 지각/미참석 판정과 지각 경고를 계산하고, 에이전트는 도구 호출 결과만 사용합니다. |
+| **중요한 변경은 확인 후 반영 (Human-in-the-Loop)** | 일정은 시스템이 임의로 확정하지 않습니다. | `ACTION_PROPOSED`는 승인 대기 상태로 저장되고, 승인·거절 이력이 `action_history`에 남아 다음 제안에 반영됩니다. 자동 반영은 `backend/policy.py`가 허용한 안전·가역 범주만 통과하며, 모든 자동 반영은 `AUTO_APPLIED` 알림으로 되돌리기를 제공하고 중요 일정(HARD)·장소 변경·취소는 승인 대기로 남깁니다. |
 
 ---
 
-## 2. 1분 로컬 실행 가이드
+## 2. 로컬 실행 방법
 
 ### 준비물
 
@@ -85,7 +85,7 @@ uv pip install -r requirements-dev.txt
 .\.venv\Scripts\python -m pytest -q
 ```
 
-Linux/macOS에서는 `source .venv/bin/activate` 후 `python -m pytest -q`를 실행합니다. `pytest.ini`가 `tests/`를 대상으로 하며, `tests/conftest.py`는 임시 디렉터리에서 `AGENT_MODE=mock`, `ROUTING_MODE=mock`, `AUTOMATION_ENABLED=false`로 백엔드를 격리합니다. 현재 기준선은 **195 passed, 0 failed**입니다(2026-12-19, `.venv/Scripts/python -m pytest -q`). 테스트는 23개 파일로 구성되며 `test_agent_core.py`·`test_platform_features.py`·`test_ops_hardening.py`·`test_chat_evidence.py`·`test_places.py`·`test_decision_model.py`가 에이전트 코어·관측·운영 보완(로그 리다크션·회전, 침묵 결정 정리, 비동기 통화 전사, 알림 노이즈/판단 모델 필터, 채팅 근거/생각 저장, 네이버 지도 실제 장소 검증, OpenGateway Decisions 판단 모델 연동)을 검증합니다.
+Linux/macOS에서는 `source .venv/bin/activate` 후 `python -m pytest -q`를 실행합니다. `pytest.ini`가 `tests/`를 대상으로 하며, `tests/conftest.py`는 임시 디렉터리에서 `AGENT_MODE=mock`, `ROUTING_MODE=mock`, `AUTOMATION_ENABLED=false`로 백엔드를 격리합니다. 현재 기준선은 **221 passed, 0 failed**입니다(2026-12-21, `.venv/Scripts/python -m pytest -q`). 테스트는 27개 파일로 구성되며 `test_agent_core.py`·`test_platform_features.py`·`test_ops_hardening.py`·`test_chat_evidence.py`·`test_places.py`·`test_decision_model.py` 등에서 에이전트 코어·관측·운영 보완(로그 마스킹·회전, 침묵 결정 정리, 비동기 통화 전사, 알림 노이즈/판단 모델 필터, 채팅 근거/생각 저장, 네이버 지도 실제 장소 검증, OpenGateway Decisions 판단 모델 연동)을 검증합니다.
 
 ### 주요 환경 변수
 
@@ -185,20 +185,20 @@ Linux/macOS에서는 `source .venv/bin/activate` 후 `python -m pytest -q`를 �
 
 | # | 시나리오 | 대표 알림 | 기대 decision | 시스템 동작 |
 |---|---|---|---|---|
-| `01` | 장소 변경 + 동선 재계산 | 민수: "7시 저녁 약속 천안역 말고 신부동 터미널 앞 식당으로 바꿀 수 있어?" | `ACTION_PROPOSED` | 대중교통 기준 약 +20분 지연을 계산하고, 21:00 운동을 보호하는 재배치안과 답장 초안을 제안한다. |
-| `02` | 단톡방 빈말 · 남들 약속 무시 | 지훈: "언제 밥 한번 먹자 ㅋㅋ 영수야 너 내일 6시에 강남에서 보기로 했지?" | `SILENT` | 사용자와 무관한 대화로 판단해 개입하지 않고 기록만 남긴다. |
-| `03` | 중복 확인 알림 무시 | 민수: "오늘 7시에 천안역 저녁 약속 잊지 않았지?" | `NO_CHANGE` | 이미 시간표에 반영된 약속이므로 일정 변경 없이 처리한다. |
-| `04` | 정보 부족 보류 | 수진: "내일 저녁에 시간 돼? 잠깐 보자" | `HOLD` | 시간·장소가 불명확하므로 일정을 바꾸지 않고 확인 질문 초안만 만든다. |
-| `05` | 거절 이력 반영 & 프로필 B 전환 | 1차 제안 거절: "운동은 9시 고정으로 가고 싶고, 7시 정시에 맞추고 싶어" → 재확인 알림 | `REJECTED` → `ACTION_PROPOSED` | 거절 사유를 기록하고 프로필 B(택시 허용·버퍼 5분)로 재계산해 19:00 정시 도착 분기를 제안한다. |
+| `01` | 장소 변경 + 동선 재계산 | 민수: "7시 저녁 약속 천안역 말고 신부동 터미널 앞 식당으로 바꿀 수 있어?" | `ACTION_PROPOSED` | 대중교통 기준 약 +20분 지연을 계산하고, 21:00 운동을 보호하는 재배치안과 답장 초안을 제안합니다. |
+| `02` | 단톡방 빈말 · 남들 약속 무시 | 지훈: "언제 밥 한번 먹자 ㅋㅋ 영수야 너 내일 6시에 강남에서 보기로 했지?" | `SILENT` | 사용자와 무관한 대화로 판단해 개입하지 않고 기록만 남깁니다. |
+| `03` | 중복 확인 알림 무시 | 민수: "오늘 7시에 천안역 저녁 약속 잊지 않았지?" | `NO_CHANGE` | 이미 시간표에 반영된 약속이므로 일정 변경 없이 처리합니다. |
+| `04` | 정보 부족 보류 | 수진: "내일 저녁에 시간 돼? 잠깐 보자" | `HOLD` | 시간·장소가 불명확하므로 일정을 바꾸지 않고 확인 질문 초안만 만듭니다. |
+| `05` | 거절 이력 반영 & 프로필 B 전환 | 1차 제안 거절: "운동은 9시 고정으로 가고 싶고, 7시 정시에 맞추고 싶어" → 재확인 알림 | `REJECTED` → `ACTION_PROPOSED` | 거절 사유를 기록하고 프로필 B(택시 허용·버퍼 5분)로 재계산해 19:00 정시 도착 분기를 제안합니다. |
 
 ### Decision 유형
 
 | Decision | 의미 |
 |---|---|
-| `ACTION_PROPOSED` | 일정 패치·경로 정보·답장 초안을 만들고 사용자 승인을 기다린다. |
-| `SILENT` | 사용자에게 노출하지 않고 추적만 남긴다. |
-| `NO_CHANGE` | 알림은 유효하지만 시간표 변경이 필요 없다. |
-| `HOLD` | 정보가 부족해 변경을 보류하고 확인 질문 초안을 만든다. |
+| `ACTION_PROPOSED` | 일정 패치·경로 정보·답장 초안을 만들고 사용자 승인을 기다립니다. |
+| `SILENT` | 사용자에게 노출하지 않고 추적만 남깁니다. |
+| `NO_CHANGE` | 알림은 유효하지만 시간표 변경이 필요 없습니다. |
+| `HOLD` | 정보가 부족해 변경을 보류하고 확인 질문 초안을 만듭니다. |
 
 `REJECTED`는 decision 유형이 아니라 승인 상태입니다. 거절 사유는 `action_history`에 저장되고, 이후 프로필 전환과 재계산에 사용됩니다.
 
@@ -221,7 +221,7 @@ flowchart LR
     S -->|POST /api/notifications/ingest| API[FastAPI backend]
     API --> AG[Deep Agents<br/>LangChain + LangGraph]
 
-    subgraph TOOLS[에이전트 도구 20개]
+    subgraph TOOLS[에이전트 도구 24개]
         direction LR
         T1[조회 도구<br/>schedule · profile · history · location]
         T2[결정론 도구<br/>route · reschedule · propose]
@@ -270,16 +270,16 @@ flowchart LR
 
 ### 에이전트 도구
 
-`backend/agent/tools.py`의 `ALL_TOOLS`는 23개 도구로 구성됩니다. 알림 판단(`NOTIFICATION_TOOLS`)과 훅 판단(`HOOK_TOOLS`)은 지연 시간을 줄이기 위해 더 작은 도구 집합만 사용합니다.
+`backend/agent/tools.py`의 `ALL_TOOLS`는 24개 도구로 구성됩니다. 알림 판단(`NOTIFICATION_TOOLS`)과 훅 판단(`HOOK_TOOLS`)은 지연 시간을 줄이기 위해 더 작은 도구 집합만 사용합니다.
 
 | 그룹 | 도구 | 역할 |
 |---|---|---|
 | 조회 | `get_current_schedule`, `get_user_profile`, `get_conversation_history`, `search_room_memory`, `resolve_person`, `get_action_history`, `get_user_location` | 일정·프로필·방 폴더 RAG·주변 인물 해석·승인 이력·현재 위치 조회 |
-| 결정론 | `calculate_naver_route`, `simulate_reschedule`, `propose_schedule_patch`, `add_schedule_with_route` | 경로 계산, 충돌 검사·diff, 승인 대기 제안 생성, 이동 블록 포함 일정 추가 |
+| 결정론 | `search_naver_places`, `calculate_naver_route`, `simulate_reschedule`, `propose_schedule_patch`, `add_schedule_with_route` | 네이버 실제 장소 검색, 경로 계산, 충돌 검사·diff, 승인 대기 제안 생성, 이동 블록 포함 일정 추가 |
 | 기억/일정 | `save_user_memory`, `remember_fact`, `recall_memories`, `auto_timebox_task`, `create_recurring_schedule`, `evaluate_weekly_routines` | 페르소나·장기 기억, 빈 시간 배치, 반복 일정, 루틴 평가 |
-| 플러그인/기기 | `get_plugin_context`, `suggest_plugin_install`, `get_screen_context`, `get_call_transcripts`, `search_saved_files` | 설치 플러그인·토스 기록, 화면 컨텍스트, 통화 전사, 저장 파일 검색 |
+| 플러그인/기기 | `get_plugin_context`, `suggest_plugin_install`, `get_screen_context`, `request_phone_use`, `get_call_transcripts`, `search_saved_files` | 설치 플러그인·토스 기록, 화면 컨텍스트, 휴대폰 작업 요청, 통화 전사, 저장 파일 검색 |
 
-`NOTIFICATION_TOOLS`는 `get_current_schedule`, `get_user_profile`, `get_conversation_history`, `search_room_memory`, `resolve_person`, `get_action_history`, `calculate_naver_route`, `simulate_reschedule` 8개, `HOOK_TOOLS`는 `get_user_location`을 더한 6개입니다.
+`NOTIFICATION_TOOLS`는 `get_current_schedule`, `get_user_profile`, `get_conversation_history`, `search_room_memory`, `resolve_person`, `get_action_history`, `search_naver_places`, `calculate_naver_route`, `simulate_reschedule` 9개이고, `HOOK_TOOLS`는 `get_current_schedule`, `get_user_profile`, `get_action_history`, `get_user_location`, `calculate_naver_route`, `simulate_reschedule` 6개입니다.
 
 ### 결정론적 연산, 약속 추출과 자동 반영 가드
 
@@ -372,16 +372,16 @@ flowchart LR
 
 ---
 
-## 8. 신규 구현 범위 & 기존 자산 구분
+## 8. 새로 만든 범위와 기존 자산 구분
 
-본 프로젝트는 그린필드로 신규 구축한 코드베이스입니다. 포크한 레거시 서비스나 기존 운영 코드는 포함하지 않습니다.
+별도 레거시 프로젝트를 포크하지 않고 처음부터 새로 작성한 코드베이스입니다.
 
 | 구분 | 경로 | 내용 | 성격 |
 |---|---|---|---|
 | 신규 구현 | `backend/` | FastAPI API, SQLite 영속화·마이그레이션, Deep Agents 오케스트레이션, 결정론적 경로·스케줄·준수 엔진, 자동 재계획, 정책 가드, 인증/멀티유저, 자동화 데몬 | 신규 코드 |
 | 신규 구현 | `frontend/` | 시간표·준수 배지/배너·제안 승인·채팅 스트림·플러그인·설정을 제공하는 웹 UI | 신규 코드 |
 | 신규 구현 | `android-app/` | 알림 수집, 백그라운드 승인/거절, 인라인 답장, 백그라운드 실시간 위치 추적, WebView, 실험실 기능 | 신규 코드 |
-| 신규 구현 | `tests/` | 경로·스케줄·시나리오·정책·인증·DB 마이그레이션·모호성·프로액티브·약속 추출·위치·준수·운영 하드닝·채팅 근거/생각·네이버 지도 장소 검증·OpenGateway 판단 모델 회귀 테스트 195개, 23개 파일(`pytest.ini`, `requirements-dev.txt`) | 신규 코드 |
+| 신규 구현 | `tests/` | 경로·스케줄·시나리오·정책·인증·DB 마이그레이션·모호성·프로액티브·약속 추출·위치·준수·운영 하드닝·채팅 근거/생각·네이버 지도 장소 검증·OpenGateway 판단 모델 회귀 테스트 221개, 27개 파일(`pytest.ini`, `requirements-dev.txt`) | 신규 코드 |
 | 고정 시드 | `data/` | `profiles.json`, `initial_schedule.json`, `scenarios.json` | 데모 재현용 픽스처 |
 | 실행 산출물 | `pulseroute.db`, `users/`, `traces/`, `app_logs.jsonl` | SQLite DB·사용자 DB·추적·앱 로그 | 런타임 생성물, Git 추적 제외 |
 
@@ -389,21 +389,28 @@ flowchart LR
 
 ---
 
-## 9. 알려진 한계 (Known Limitations)
+## 9. 알려진 한계
 
-- **발신 메시지는 수집되지 않는다.** Android `NotificationListenerService`는 사용자에게 도착한 알림만 전달합니다. 사용자가 직접 보낸 답장은 대화 맥락에 포함되지 않습니다.
-- **대중교통 상세는 네이버 지도 응답에 의존한다.** 일정 사이 자동 이동 블록은 `ROUTING_MODE != mock`일 때 네이버 지도 대중교통 길찾기 응답을 저장하고 현재 시각·GPS 기반 탑승 안내를 생성합니다. 응답이 없거나 `ROUTING_MODE=mock`이면 결정론적 폴백을 사용합니다. 단발 경로 계산은 NCP Driving API 보정치 또는 키 없는 OSRM 자동차 경로를 사용하며, 실시간 교통에 따라 달라질 수 있습니다.
-- **LLM 키가 없어도 동작하지만 품질은 달라진다.** `DEEPSEEK_API_KEY`/`OPEN_GATEWAY_API_KEY`가 없거나 잔액이 부족하면 동일한 도구와 결정론적 수학 엔진을 실행하는 로컬 안전 폴백 모드로 전환됩니다. 흐름과 수치는 재현되지만 자연어 판단·답장 문장의 품질과 지연 시간은 live 모드와 다를 수 있습니다.
-- **통화 녹음·전사는 실험실 기능이다.** 통화 상대방의 동의와 지역 법규(통신비밀보호법 등)를 준수할 책임은 사용자에게 있으며, Play Store 정책상 통화 녹음·접근성 서비스는 엄격한 제한과 심사 대상입니다.
-- **접근성 기반 화면 제어는 실험실 기능이다.** `PhoneAgentAccessibilityService`는 사용자가 직접 실행한 세션에서만 동작하도록 설계됐지만, 민감 화면(결제·비밀번호 등)에서의 사용은 권장하지 않으며 Play 정책상 접근성 API 사용 목적이 명확해야 합니다.
-- **네이티브 앱은 `AUTH_REQUIRED=true`일 때 로그인이 필요하다.** WebView에서 로그인해 토큰이 동기화되지 않으면 알림 인입·승인/거절·위치 전송·프로액티브 폴링이 401로 실패합니다. 앱 내 로그인 UI 또는 WebView 로그인 후 동기화가 선행되어야 합니다.
-- **백그라운드 실시간 위치는 권한·정책·배터리 제약을 받는다.** Android 11+에서는 사용자가 설정에서 "항상 허용"을 선택해야 하며, 제조사 배터리 최적화가 포그라운드 서비스를 종료할 수 있다. Google Play는 백그라운드 위치 사용 선언·공개(disclosure)를 요구하므로 배포 전 정책 검토와 실기기 검증이 필요하다.
-- **일정 준수·자동 재계획은 신선한 위치와 경로 정확도에 의존한다.** 기기 위치가 30분보다 오래되면 `STALE_LOCATION`으로 조치를 보류해 잘못된 자동 조정을 막는다. live 모드는 Naver 경로를 사용하고, `ROUTING_MODE=mock`·오프라인에서는 결정론적 추정치를 쓰므로 일부 출발지→목적지 쌍의 ETA가 실제와 다를 수 있다. 도착 반경 250m·신선도 30분 등 임계값은 파일럿 데이터로 보정이 필요하다.
-- **운영 하드닝(2026-12-18)**: Three.js를 `/static/vendor/three.min.js`로 자체 호스팅해 ORB 404를 제거했고, SSE는 쿼리 토큰 대신 `Authorization` 헤더 기반 fetch 스트림 + 가시성 기반 연결/지수 백오프로 전환했다. 앱 로그·서버 로그의 `token=`은 `***`로 마스킹되고 1MB×3 회전한다. 긴 통화는 `/api/plugins/call/upload`가 즉시 `job_id`를 반환하고 `/api/plugins/call/jobs/{id}`로 폴링하는 비동기 전사(로컬 STT 900초 타임아웃)로 처리한다. 알림은 미디어/초단문 노이즈·60초 동일 중복·같은 방 3분 내 HOLD 중복을 LLM 없이 억제한다. SILENT/NO_CHANGE 결정과 트레이스는 경량화/기본 생략하고 14일 보존 유지보수를 기동·시간별로 실행한다. `/api/version`·`/api/diagnostics`·`/api/health/ready`로 배포 버전·DB·기기 하트비트·자동화 오류를 노출한다. `/api/route`는 30초 캐시와 빈 일정 200 응답, `/api/background/tick`은 5초 코얼레싱을 사용한다.
-- **프로액티브 알림은 60초 폴링 기반이다.** FCM 푸시가 아니므로 알림 도착이 최대 약 1분 지연될 수 있고, OS의 백그라운드 제한에 영향을 받을 수 있다.
-- **자동 답장 전송은 비활성이다.** 답장 초안을 알림 인라인 답장·공유 시트로 전달할 뿐, 카카오톡·문자로 자동 전송하지 않는다.
+- **발신 메시지는 수집되지 않습니다.** Android `NotificationListenerService`는 사용자에게 도착한 알림만 전달합니다. 사용자가 직접 보낸 답장은 대화 맥락에 포함되지 않습니다.
+- **대중교통 상세는 네이버 지도 응답에 의존합니다.** 일정 사이 자동 이동 블록은 `ROUTING_MODE != mock`일 때 네이버 지도 대중교통 길찾기 응답을 저장하고 현재 시각·GPS 기반 탑승 안내를 생성합니다. 응답이 없거나 `ROUTING_MODE=mock`이면 결정론적 폴백을 사용합니다. 단발 경로 계산은 NCP Driving API 보정치 또는 키 없는 OSRM 자동차 경로를 사용하며, 실시간 교통에 따라 달라질 수 있습니다.
+- **LLM 키가 없어도 동작하지만 품질은 달라집니다.** `DEEPSEEK_API_KEY`/`OPEN_GATEWAY_API_KEY`가 없거나 잔액이 부족하면 동일한 도구와 결정론적 수학 엔진을 실행하는 로컬 안전 폴백 모드로 전환됩니다. 흐름과 수치는 재현되지만 자연어 판단·답장 문장의 품질과 지연 시간은 live 모드와 다를 수 있습니다.
+- **통화 녹음·전사는 실험실 기능입니다.** 통화 상대방의 동의와 지역 법규(통신비밀보호법 등)를 준수할 책임은 사용자에게 있으며, Play Store 정책상 통화 녹음·접근성 서비스는 엄격한 제한과 심사 대상입니다.
+- **접근성 기반 화면 제어는 실험실 기능입니다.** `PhoneAgentAccessibilityService`는 사용자가 직접 실행한 세션에서만 동작하도록 설계됐지만, 민감 화면(결제·비밀번호 등)에서의 사용은 권장하지 않으며 Play 정책상 접근성 API 사용 목적이 명확해야 합니다.
+- **네이티브 앱은 `AUTH_REQUIRED=true`일 때 로그인이 필요합니다.** WebView에서 로그인해 토큰이 동기화되지 않으면 알림 인입·승인/거절·위치 전송·프로액티브 폴링이 401로 실패합니다. 앱 내 로그인 UI 또는 WebView 로그인 후 동기화가 선행되어야 합니다.
+- **백그라운드 실시간 위치는 권한·정책·배터리 제약을 받습니다.** Android 11+에서는 사용자가 설정에서 "항상 허용"을 선택해야 하며, 제조사 배터리 최적화가 포그라운드 서비스를 종료할 수 있습니다. Google Play는 백그라운드 위치 사용 선언·공개(disclosure)를 요구하므로 배포 전 정책 검토와 실기기 검증이 필요합니다.
+- **일정 준수·자동 재계획은 신선한 위치와 경로 정확도에 의존합니다.** 기기 위치가 30분보다 오래되면 `STALE_LOCATION`으로 조치를 보류해 잘못된 자동 조정을 막습니다. live 모드는 Naver 경로를 사용하고, `ROUTING_MODE=mock`·오프라인에서는 결정론적 추정치를 쓰므로 일부 출발지→목적지 쌍의 ETA가 실제와 다를 수 있습니다. 도착 반경 250m·신선도 30분 등 임계값은 파일럿 데이터로 보정이 필요합니다.
+- **프로액티브 알림은 60초 폴링 기반입니다.** FCM 푸시가 아니므로 알림 도착이 최대 약 1분 지연될 수 있고, OS의 백그라운드 제한에 영향을 받을 수 있습니다.
+- **자동 답장 전송은 비활성입니다.** 답장 초안을 알림 인라인 답장·공유 시트로 전달할 뿐, 카카오톡·문자로 자동 전송하지 않습니다.
 - **공유 링크와 Google OAuth 설정**은 서버 환경에 의존합니다. Google 로그인은 `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`이 필요하고, 공유 링크는 토큰 파일 기반으로 별도 만료 정책이 없습니다.
-- **Android 디버그 빌드는 Gradle 8.12로 `:app:compileDebugKotlin`·`:app:assembleDebug` 성공을 확인했다.** 실기기 런타임(접근성 HUD·백그라운드 위치·통화 전사 폴링)·Play 정책 검증은 별도 확인이 필요하다.
+- **실기기 런타임 검증은 아직 별도로 필요합니다.** Android 디버그 빌드는 Gradle 8.12로 컴파일을 확인했지만, 접근성 HUD·백그라운드 위치·통화 전사 폴링과 Play 정책 검증은 실기기에서 추가로 확인해야 합니다.
+
+### 최근 운영 보완 메모 (2026-12-18)
+
+- Three.js를 `/static/vendor/three.min.js`로 자체 호스팅해 ORB 404를 제거했고, SSE는 쿼리 토큰 대신 `Authorization` 헤더 기반 fetch 스트림과 가시성 기반 연결/지수 백오프로 전환했습니다.
+- 앱 로그·서버 로그의 `token=`은 `***`로 마스킹되고 1MB×3 회전합니다.
+- 긴 통화는 `/api/plugins/call/upload`가 즉시 `job_id`를 반환하고 `/api/plugins/call/jobs/{id}`로 폴링하는 비동기 전사(로컬 STT 900초 타임아웃)로 처리합니다.
+- 알림은 미디어/초단문 노이즈·60초 동일 중복·같은 방 3분 내 HOLD 중복을 LLM 없이 억제합니다. `SILENT`/`NO_CHANGE` 결정과 트레이스는 경량화/기본 생략하고 14일 보존 유지보수를 기동·시간별로 실행합니다.
+- `/api/version`·`/api/diagnostics`·`/api/health/ready`로 배포 버전·DB·기기 하트비트·자동화 오류를 노출하고, `/api/route`는 30초 캐시와 빈 일정 200 응답, `/api/background/tick`은 5초 코얼레싱을 사용합니다.
 
 ---
 
