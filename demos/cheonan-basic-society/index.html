@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>하루 (PulseRoute) — 천안시 AI 기본사회 접근성·동선 비서 데모</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --line: #cbd5e1; --brand: #1e3a5f; --brand-soft: #eff6ff;
+    --ok: #15803d; --ok-bg: #dcfce7; --warn: #b45309; --warn-bg: #fef3c7;
+    --font-scale: 1;
+  }
+  body.high-contrast {
+    --bg: #0b0f17; --card: #111827; --ink: #fde047; --muted: #f8fafc;
+    --line: #fde047; --brand: #fde047; --brand-soft: #1f2937;
+    --ok: #86efac; --ok-bg: #14532d; --warn: #fde047; --warn-bg: #422006;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.6;
+    font-size: calc(16px * var(--font-scale)); word-break: keep-all;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 26px 18px 60px; }
+  header {
+    background: var(--card); border: 2px solid var(--brand); border-radius: 14px;
+    padding: 22px 24px; margin-bottom: 18px;
+  }
+  .kicker { font-size: 0.78em; font-weight: 800; color: var(--brand); letter-spacing: .04em; margin-bottom: 4px; }
+  h1 { font-size: 1.75em; font-weight: 800; margin-bottom: 6px; }
+  .sub { font-size: 0.95em; color: var(--muted); }
+  .a11y-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px;
+  }
+  .a11y-btn {
+    border: 2px solid var(--brand); background: var(--card); color: var(--ink);
+    padding: 10px 16px; border-radius: 10px; font-size: 0.92em; font-weight: 800; cursor: pointer;
+  }
+  .a11y-btn.active { background: var(--brand); color: var(--bg); }
+  body.high-contrast .a11y-btn.active { color: #0b0f17; }
+
+  .presets {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 18px;
+  }
+  .preset {
+    text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; cursor: pointer; color: var(--ink);
+  }
+  .preset.active { border-color: var(--brand); background: var(--brand-soft); }
+  .preset .tag { font-size: 0.75em; font-weight: 800; color: var(--brand); display: block; margin-bottom: 4px; }
+  .preset strong { font-size: 0.95em; }
+
+  .card {
+    background: var(--card); border: 2px solid var(--line); border-radius: 14px;
+    padding: 22px 24px; margin-bottom: 16px;
+  }
+  .badge {
+    display: inline-block; padding: 4px 10px; border-radius: 8px;
+    font-size: 0.78em; font-weight: 800; margin-bottom: 8px;
+    background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand);
+  }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+  .msg {
+    background: var(--brand-soft); border-radius: 10px; padding: 14px 16px;
+    margin: 10px 0 14px; font-weight: 600;
+  }
+  .compare {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0;
+  }
+  @media (max-width: 700px) { .compare { grid-template-columns: 1fr; } }
+  .cmp-box {
+    border: 2px solid var(--line); border-radius: 10px; padding: 14px 16px;
+  }
+  .cmp-box h3 { font-size: 0.88em; color: var(--muted); margin-bottom: 6px; }
+  .cmp-box p { font-weight: 700; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .btn {
+    border: 2px solid var(--brand); background: var(--brand); color: #fff;
+    padding: 12px 18px; border-radius: 10px; font-size: 0.95em; font-weight: 800; cursor: pointer;
+  }
+  body.high-contrast .btn { color: #0b0f17; }
+  .btn.outline { background: var(--card); color: var(--ink); }
+  .status-msg {
+    margin-top: 12px; padding: 12px 14px; border-radius: 10px;
+    background: var(--ok-bg); color: var(--ok); font-weight: 800;
+  }
+  .values {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 10px;
+  }
+  .val {
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 0.85em;
+  }
+  .val strong { display: block; color: var(--brand); margin-bottom: 2px; }
+  footer { text-align: center; font-size: 0.8em; color: var(--muted); margin-top: 22px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">2026 천안시 AI 기본사회를 위한 아이디어 경진대회 · 접근성 데모</div>
+    <h1>하루 (PulseRoute) — 천안 생활권 AI 비서</h1>
+    <p class="sub">어르신·교통약자·대학생 누구나 문자 알림 한 통으로 바뀐 일정과 이동 시간을 쉽게 확인하고 음성으로 안내받을 수 있어요.</p>
+    <div class="a11y-bar">
+      <button class="a11y-btn" id="fontBtn">글씨 크게 (100%)</button>
+      <button class="a11y-btn" id="contrastBtn">고대비 화면 꺼짐</button>
+      <button class="a11y-btn" id="speakBtn">🔊 쉬운 말 음성 안내</button>
+      <button class="a11y-btn" id="stopBtn">정지</button>
+    </div>
+  </header>
+
+  <section class="presets" id="presetBar"></section>
+
+  <section class="card" id="detailCard"></section>
+
+  <section class="card">
+    <h2 style="font-size:1.15em;margin-bottom:8px">받은 문자 직접 넣어보기 (쉬운 말 요약 · 보호자 공유)</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <input id="customSms" type="text" placeholder="예: 내일 오후 3시 천안보건소 예방접종으로 시간 변경됐습니다."
+        style="flex:1;min-width:240px;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:0.95em;background:var(--card);color:var(--ink)"/>
+      <button class="btn" id="parseSmsBtn">쉬운 말로 변환</button>
+    </div>
+    <div id="customOut" style="font-size:0.95em;color:var(--muted)">문자를 입력하면 어르신·교통약자용 큰 글씨 요약과 음성 안내가 바로 만들어져요.</div>
+  </section>
+
+  <section class="card">
+    <h2 style="font-size:1.1em;margin-bottom:6px">천안시 AI 기본사회 6대 핵심 가치 매핑</h2>
+    <div class="values">
+      <div class="val"><strong>보편성</strong>별도 학습 없이 카톡·문자 알림 그대로 동작</div>
+      <div class="val"><strong>포용성</strong>어르신·교통약자 큰 글씨·고대비·음성 안내</div>
+      <div class="val"><strong>접근성</strong>천안역·터미널·병원·복지관 원클릭 요약</div>
+      <div class="val"><strong>공공성</strong>불필요 알림 억제, 시민 생활 피로도 절감</div>
+      <div class="val"><strong>안전성</strong>중요 일정·장소 변경은 코드 불변식으로 확인 후 반영</div>
+      <div class="val"><strong>지속가능성</strong>실작동 오픈소스 · 회귀 테스트 223개 검증</div>
+    </div>
+  </section>
+
+  <footer>PulseRoute (하루) · https://github.com/atozuser0224/pulseroute</footer>
+</div>
+
+<script>
+const SCENARIOS = [
+  {
+    id: 'cheonan_dinner',
+    tag: 'AI 생활·행정 · 승인 대기',
+    short: '천안역 → 신부동 터미널',
+    badge: 'ACTION_PROPOSED',
+    badgeClass: '',
+    title: '7시 저녁 약속 장소 변경 (+20분 지연)',
+    msg: '민수: "야 오늘 7시 저녁 약속 천안역 말고 신부동 터미널 앞 식당으로 바꿀 수 있어?"',
+    before: '19:00 천안역 저녁 약속 · 이동 18:35 출발 · 21:00 운동',
+    after: '19:20 신부동 종합터미널 · 이동 18:20 출발(버스 35분) · 21:30 운동',
+    easy: '약속 장소가 천안역에서 신부동 터미널로 바뀌어 20분 더 걸립니다. 6시 20분에 출발하시면 안전하고, 9시 운동은 9시 30분으로 옮기는 안을 준비했습니다.',
+    reply: '응, 신부동 터미널로 괜찮아! 버스 타면 7시 20분쯤 도착할 것 같아.',
+    actionable: true
+  },
+  {
+    id: 'senior_hospital',
+    tag: 'AI 복지 · 어르신 돌봄',
+    short: '천안아산역 → 병원 예약',
+    badge: 'ACTION_PROPOSED',
+    badgeClass: '',
+    title: '어르신 병원 진료 시각 변경 문자',
+    msg: '[천안 ○○병원] 홍길동님, 내일 오후 2시 내과 진료가 오후 2시 30분으로 변경되었습니다.',
+    before: '내일 14:00 내과 진료 · 13:20 집 출발',
+    after: '내일 14:30 내과 진료 · 13:50 집 출발 (택시 15분 / 버스 32분)',
+    easy: '내일 병원 진료가 30분 늦어져서 오후 2시 30분입니다. 천천히 오후 1시 50분에 출발하셔도 늦지 않습니다.',
+    reply: '네, 변경된 오후 2시 30분 진료 시간 확인했습니다.',
+    actionable: true
+  },
+  {
+    id: 'campus_rescue',
+    tag: 'AI 안전·이동 · 대학생',
+    short: '대학가 → 천안역 지각 구조',
+    badge: 'ACTION_PROPOSED',
+    badgeClass: 'warn',
+    title: '병천·안서동 버스 지연 시 빠른 대안 비교',
+    msg: '[버스 알림] 현재 정류장 혼잡으로 천안역행 버스 도착이 14분 지연됩니다.',
+    before: '버스 이동 44분 · 예상 도착 19:14 (14분 지각 위험)',
+    after: '택시 전환 18분 · 예상 도착 18:48 (정시 도착 가능)',
+    easy: '버스가 늦어져서 14분 지각할 수 있습니다. 지금 택시를 타시면 정시에 도착하실 수 있습니다.',
+    reply: '버스가 좀 밀려서 지금 바로 이동할게, 곧 도착해!',
+    actionable: true
+  },
+  {
+    id: 'silent_noise',
+    tag: '디지털 피로 차단 · 침묵',
+    short: '단톡방 잡담 · 중복 알림',
+    badge: 'SILENT / NO_CHANGE',
+    badgeClass: 'ok',
+    title: '나와 무관한 단톡방 대화는 조용히 넘김',
+    msg: '지훈: "언제 밥 한번 먹자 ㅋㅋ 영수야 너 내일 6시 강남이지?"',
+    before: '일정 변경 없음',
+    after: '일정 변경 없음 (알림 없이 내부 기록만 유지)',
+    easy: '나와 상관없는 다른 사람들 대화입니다. 일정표를 바꾸지 않고 조용히 넘어갔습니다.',
+    reply: '',
+    actionable: false
+  }
+];
+
+let activeId = SCENARIOS[0].id;
+let approvedMap = {};
+let fontStep = 0; // 0: 1.0, 1: 1.25, 2: 1.5
+const FONT_SCALES = [1, 1.22, 1.42];
+const FONT_LABELS = ['100%', '125%', '145%'];
+
+function speak(text) {
+  if (!('speechSynthesis' in window)) {
+    alert('이 브라우저는 음성 안내(TTS)를 지원하지 않아요.');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ko-KR';
+  u.rate = 0.92;
+  window.speechSynthesis.speak(u);
+}
+
+function render() {
+  const bar = document.getElementById('presetBar');
+  bar.innerHTML = SCENARIOS.map(s => `
+    <button class="preset ${s.id === activeId ? 'active' : ''}" onclick="selectScenario('${s.id}')">
+      <span class="tag">${s.tag}</span>
+      <strong>${s.short}</strong>
+    </button>
+  `).join('');
+
+  const s = SCENARIOS.find(x => x.id === activeId);
+  const isApproved = !!approvedMap[s.id];
+  const card = document.getElementById('detailCard');
+  card.innerHTML = `
+    <span class="badge ${s.badgeClass}">${s.badge}</span>
+    <h2 style="font-size:1.35em;margin-bottom:6px">${s.title}</h2>
+    <div class="msg">${s.msg}</div>
+    <p><strong>쉬운 말 안내:</strong> ${s.easy}</p>
+    <div class="compare">
+      <div class="cmp-box"><h3>변경 전</h3><p>${s.before}</p></div>
+      <div class="cmp-box"><h3>변경 후 (제안)</h3><p>${s.after}</p></div>
+    </div>
+    ${s.reply ? `<div class="cmp-box"><h3>답장 초안</h3><p>${s.reply}</p></div>` : ''}
+    <div class="actions">
+      <button class="btn outline" onclick="speakCurrent()">🔊 이 안내 음성으로 듣기</button>
+      ${s.actionable && !isApproved ? `<button class="btn" onclick="approveCurrent()">✅ 이 변경으로 반영하기</button>` : ''}
+      ${isApproved ? `<button class="btn outline" onclick="undoCurrent()">↩ 방금 변경 되돌리기</button>` : ''}
+    </div>
+    ${isApproved ? `<div class="status-msg">반영 완료! 언제든 “방금 변경 되돌리기”로 원래대로 복원할 수 있어요.</div>` : ''}
+  `;
+}
+
+window.selectScenario = (id) => { activeId = id; render(); };
+window.speakCurrent = () => {
+  const s = SCENARIOS.find(x => x.id === activeId);
+  speak(s.title + '. ' + s.easy);
+};
+window.approveCurrent = () => {
+  approvedMap[activeId] = true;
+  render();
+  speak('일정 변경이 반영되었습니다. 언제든 되돌릴 수 있습니다.');
+};
+window.undoCurrent = () => {
+  delete approvedMap[activeId];
+  render();
+  speak('원래 일정으로 되돌렸습니다.');
+};
+
+document.getElementById('fontBtn').addEventListener('click', (e) => {
+  fontStep = (fontStep + 1) % FONT_SCALES.length;
+  document.documentElement.style.setProperty('--font-scale', FONT_SCALES[fontStep]);
+  e.target.textContent = '글씨 크게 (' + FONT_LABELS[fontStep] + ')';
+  e.target.classList.toggle('active', fontStep > 0);
+});
+
+document.getElementById('contrastBtn').addEventListener('click', (e) => {
+  const on = document.body.classList.toggle('high-contrast');
+  e.target.textContent = on ? '고대비 화면 켜짐' : '고대비 화면 꺼짐';
+  e.target.classList.toggle('active', on);
+});
+
+document.getElementById('speakBtn').addEventListener('click', () => window.speakCurrent());
+document.getElementById('stopBtn').addEventListener('click', () => {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+});
+
+document.getElementById('parseSmsBtn').addEventListener('click', () => {
+  const raw = (document.getElementById('customSms').value || '').trim();
+  const out = document.getElementById('customOut');
+  if (!raw) {
+    out.textContent = '문자 내용을 먼저 입력해 주세요.';
+    return;
+  }
+  const timeMatch = raw.match(/(오전|오후|저녁|아침|낮)?\s*\d{1,2}\s*시(\s*\d{1,2}\s*분|\s*반)?/);
+  const dayMatch = raw.match(/(오늘|내일|모레|\d{1,2}월\s*\d{1,2}일|\d{1,2}\/\d{1,2})/);
+  const dayText = dayMatch ? dayMatch[0] : '날짜 확인 필요';
+  const timeText = timeMatch ? timeMatch[0] : '시각 확인 필요';
+  const summary = `요약: ${dayText} ${timeText} 일정 안내입니다. 중요한 변경은 확인 후 반영해 주세요.`;
+  window._lastCustomSummary = summary;
+  out.innerHTML = `
+    <div class="msg" style="margin-top:8px">
+      <strong>${summary}</strong><br/>
+      <span style="font-size:0.88em">원문: ${raw}</span>
+    </div>
+    <div class="actions">
+      <button class="btn outline" onclick="speak(window._lastCustomSummary)">🔊 음성으로 듣기</button>
+      <button class="btn" onclick="copyShare()">📋 보호자 공유 문구 복사</button>
+    </div>
+  `;
+});
+
+window.copyShare = async () => {
+  const txt = '[하루(PulseRoute) 일정 안내] ' + (window._lastCustomSummary || '');
+  try {
+    await navigator.clipboard.writeText(txt);
+    alert('보호자에게 보낼 요약 문구를 복사했어요!');
+  } catch {
+    prompt('아래 문구를 복사해 보호자에게 보내세요:', txt);
+  }
+};
+
+render();
+</script>
+</body>
+</html>

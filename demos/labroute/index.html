@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>LabRoute — ASK 2027 Track 2 자율실험실 HITL 스케줄 에이전트</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #fff; --ink: #0f172a; --muted: #475569;
+    --line: #cbd5e1; --brand: #0f4c5c; --brand-soft: #ecfeff;
+    --hard: #b91c1c; --hard-bg: #fee2e2;
+    --soft: #1d4ed8; --soft-bg: #dbeafe;
+    --ok: #15803d; --ok-bg: #dcfce7;
+    --warn: #b45309; --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.5; word-break: keep-all;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 26px 20px 60px; }
+  header {
+    background: var(--card); border: 1px solid var(--line); border-top: 5px solid var(--brand);
+    border-radius: 10px; padding: 22px 26px; margin-bottom: 18px;
+  }
+  .kicker { font-size: 12px; font-weight: 800; color: var(--brand); letter-spacing: .04em; margin-bottom: 4px; }
+  h1 { font-size: 24px; font-weight: 800; }
+  .sub { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px;
+  }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .kpi .v { font-size: 24px; font-weight: 800; color: var(--brand); }
+  .kpi .l { font-size: 12px; color: var(--muted); }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; margin-bottom: 16px;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  select, .btn {
+    padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; border: 1px solid var(--line);
+    background: #fff; color: var(--ink); cursor: pointer;
+  }
+  .btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .btn.danger { color: var(--hard); border-color: #fca5a5; }
+  .gantt-row { display: grid; grid-template-columns: 200px 1fr 110px; gap: 12px; align-items: center; margin-bottom: 10px; }
+  @media (max-width: 760px) { .gantt-row { grid-template-columns: 1fr; } }
+  .track { position: relative; height: 28px; background: #e2e8f0; border-radius: 6px; overflow: hidden; }
+  .bar {
+    position: absolute; top: 3px; height: 22px; border-radius: 5px; font-size: 11px; font-weight: 800;
+    color: #fff; display: flex; align-items: center; justify-content: center;
+  }
+  .bar.HARD { background: var(--hard); }
+  .bar.SOFT { background: var(--soft); }
+  .bar.base { opacity: .28; border: 1px dashed #0f172a; }
+  .badge { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 5px; display: inline-block; }
+  .b-hard { background: var(--hard-bg); color: var(--hard); }
+  .b-soft { background: var(--soft-bg); color: var(--soft); }
+  .b-ok { background: var(--ok-bg); color: var(--ok); }
+  .b-warn { background: var(--warn-bg); color: var(--warn); }
+  .notice {
+    padding: 12px 14px; border-radius: 8px; font-size: 13.5px; margin-top: 10px;
+    background: var(--brand-soft); border: 1px solid #a5f3fc;
+  }
+  .notice.warn { background: var(--warn-bg); border-color: #fcd34d; color: #78350f; }
+  .notice.ok { background: var(--ok-bg); border-color: #86efac; color: #14532d; }
+  footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 22px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">AI CO-SCIENTIST CHALLENGE KOREA 2027 · TRACK 2 (LabRoute)</div>
+    <h1>LabRoute — 자율실험실 HITL 스케줄·제약 코파일럿</h1>
+    <p class="sub">시료 유효 시간(TTL) · 장비 세정 버퍼 · 고정 실험(HARD) 불변식을 결정론 코드로 계산하고, 연구자 승인 하에만 변경을 반영합니다.</p>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="v" id="k-events">50</div><div class="l">합성 연구 이벤트 벤치마크</div></div>
+    <div class="kpi"><div class="v" id="k-suppress">34.0%</div><div class="l">불필요 알림 억제율 (SILENT+NO_CHANGE)</div></div>
+    <div class="kpi"><div class="v" id="k-viol">0.0%</div><div class="l">자동 반영 시 제약 위반율</div></div>
+    <div class="kpi"><div class="v" id="k-hard">100.0%</div><div class="l">HARD 고정 실험 보호율</div></div>
+    <div class="kpi"><div class="v" id="k-lat">&lt;0.1ms</div><div class="l">평균 결정론 재계산 지연</div></div>
+  </section>
+
+  <section class="card">
+    <h2 style="font-size:16px;margin-bottom:10px">실험 지연·충돌 재스케줄 시뮬레이터 (08:00 ~ 15:00)</h2>
+    <div class="controls">
+      <select id="eventSelect">
+        <option value="s1:15">시나리오 A: 시료 전처리(SOFT) +15분 지연 (안전 자동 조정)</option>
+        <option value="s1:30">시나리오 B: 시료 전처리(SOFT) +30분 지연 (HARD 충돌·TTL 경고)</option>
+        <option value="s2:20">시나리오 C: 핵심 합성 반응(HARD) +20분 지연 요청 (무조건 승인 대기)</option>
+      </select>
+      <button class="btn primary" id="runBtn">재계산 실행</button>
+      <button class="btn" id="approveBtn">연구자 승인</button>
+      <button class="btn danger" id="undoBtn">되돌리기 (Undo)</button>
+    </div>
+
+    <div id="gantt"></div>
+    <div id="statusBox" class="notice">시나리오를 선택하고 <strong>재계산 실행</strong>을 눌러보세요.</div>
+  </section>
+
+  <footer>PulseRoute 4계층 HITL 아키텍처 확장 · benchmark.py 실측 연동 (demos/labroute/benchmark_results.json)</footer>
+</div>
+
+<script>
+const BASE = [
+  { id: 's1', title: '시료 전처리 (lysis)', equip: 'Hood A', start: 60, dur: 45, buf: 10, flex: 'SOFT', ttl: 160 },
+  { id: 's2', title: '핵심 합성 반응 (70℃)', equip: 'Reactor 1', start: 120, dur: 60, buf: 15, flex: 'HARD', ttl: 220 },
+  { id: 's3', title: '원심분리·정제', equip: 'Centrifuge C2', start: 200, dur: 35, buf: 10, flex: 'SOFT', ttl: 290 },
+  { id: 's4', title: 'XRD/SEM 정밀 분석', equip: 'XRD Analyzer', start: 255, dur: 50, buf: 20, flex: 'HARD', ttl: 340 },
+  { id: 's5', title: '데이터 정리·보고서', equip: 'Workstation', start: 330, dur: 40, buf: 0, flex: 'SOFT', ttl: null },
+];
+const TOTAL_MIN = 420; // 08:00 ~ 15:00
+let after = JSON.parse(JSON.stringify(BASE));
+let lastDecision = null;
+let approved = false;
+
+function fmt(m) {
+  const h = 8 + Math.floor(m / 60);
+  const mm = m % 60;
+  return String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+}
+
+function render() {
+  const el = document.getElementById('gantt');
+  el.innerHTML = BASE.map((b, i) => {
+    const a = after[i];
+    const bLeft = (b.start / TOTAL_MIN) * 100;
+    const bWidth = (b.dur / TOTAL_MIN) * 100;
+    const aLeft = (a.start / TOTAL_MIN) * 100;
+    const aWidth = (a.dur / TOTAL_MIN) * 100;
+    const shifted = a.start !== b.start;
+    return `
+      <div class="gantt-row">
+        <div>
+          <span class="badge ${b.flex === 'HARD' ? 'b-hard' : 'b-soft'}">${b.flex}</span>
+          <strong style="font-size:13px;margin-left:4px">${b.title}</strong>
+          <div style="font-size:11.5px;color:#475569">${b.equip} · 세정 버퍼 ${b.buf}분${b.ttl ? ' · TTL ' + fmt(b.ttl) : ''}</div>
+        </div>
+        <div class="track">
+          ${shifted ? `<div class="bar ${b.flex} base" style="left:${bLeft}%;width:${bWidth}%"></div>` : ''}
+          <div class="bar ${a.flex}" style="left:${aLeft}%;width:${aWidth}%">${fmt(a.start)}~${fmt(a.start + a.dur)}</div>
+        </div>
+        <div style="font-size:12px;font-weight:700;text-align:right;color:${shifted ? '#b45309' : '#475569'}">
+          ${shifted ? `+${a.start - b.start}분 이동` : '변동 없음'}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function runSim() {
+  approved = false;
+  const [sid, rawDelay] = document.getElementById('eventSelect').value.split(':');
+  const delay = parseInt(rawDelay, 10);
+  after = JSON.parse(JSON.stringify(BASE));
+  const idx = after.findIndex(s => s.id === sid);
+  const target = after[idx];
+  const box = document.getElementById('statusBox');
+
+  if (target.flex === 'HARD') {
+    lastDecision = 'HOLD_APPROVAL_REQUIRED';
+    box.className = 'notice warn';
+    box.innerHTML = `<strong>🔒 자동 반영 차단 (policy 불변식):</strong> <code>${target.title}</code>는 <strong>HARD 고정 실험</strong>이므로 AI가 임의로 시각을 바꿀 수 없습니다. 연구자 승인 대기 상태로 유지합니다.`;
+    render();
+    return;
+  }
+
+  target.start += delay;
+  let violations = [];
+  for (let i = idx; i < after.length - 1; i++) {
+    const cur = after[i], nxt = after[i + 1];
+    const minNext = cur.start + cur.dur + cur.buf;
+    if (nxt.start < minNext) {
+      if (nxt.flex === 'HARD') {
+        violations.push(`${cur.title} → ${nxt.title} 세정 버퍼 침범 (${fmt(minNext)} 필요)`);
+      } else {
+        nxt.start = minNext;
+      }
+    }
+  }
+  for (const s of after) {
+    if (s.ttl && (s.start + s.dur) > s.ttl) {
+      violations.push(`${s.title} 시료 TTL 초과 (${fmt(s.start + s.dur)} > ${fmt(s.ttl)})`);
+    }
+  }
+  if (violations.length) {
+    lastDecision = 'ACTION_PROPOSED';
+    box.className = 'notice warn';
+    box.innerHTML = `<strong>⚠ 연구자 승인 필요 (ACTION_PROPOSED):</strong> ${violations.join(' / ')} — 임의 반영을 차단하고 승인 카드로 전환했습니다.`;
+  } else {
+    lastDecision = 'AUTO_APPLIED_SOFT';
+    box.className = 'notice ok';
+    box.innerHTML = `<strong>✅ 안전 자동 조정 (AUTO_APPLIED_SOFT):</strong> 세정 버퍼·시료 TTL·HARD 보호 불변식을 모두 만족해 SOFT 단계만 안전하게 이동했습니다. 언제든 <strong>되돌리기(Undo)</strong> 가능합니다.`;
+  }
+  render();
+}
+
+document.getElementById('runBtn').addEventListener('click', runSim);
+document.getElementById('approveBtn').addEventListener('click', () => {
+  approved = true;
+  const box = document.getElementById('statusBox');
+  box.className = 'notice ok';
+  box.innerHTML = `<strong>연구자 승인 완료:</strong> 감사 로그에 기록되었으며 <code>되돌리기(Undo)</code>로 즉시 복원할 수 있습니다.`;
+});
+document.getElementById('undoBtn').addEventListener('click', () => {
+  after = JSON.parse(JSON.stringify(BASE));
+  approved = false;
+  const box = document.getElementById('statusBox');
+  box.className = 'notice';
+  box.innerHTML = '원래 기준 프로토콜(08:00~15:00)로 되돌렸습니다.';
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

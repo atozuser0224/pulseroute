@@ -1,0 +1,17 @@
+{
+  "benchmark": "LabRoute Synthetic Disruption Suite (ASK 2027 Track 2)",
+  "total_events": 50,
+  "decision_counts": {
+    "SILENT": 9,
+    "NO_CHANGE": 8,
+    "HOLD": 8,
+    "ACTION_PROPOSED": 25
+  },
+  "noise_suppression_rate_pct": 34.0,
+  "actionable_events": 25,
+  "auto_applied_safe_soft": 0,
+  "blocked_for_researcher_approval": 25,
+  "auto_apply_invariant_violation_rate_pct": 0.0,
+  "hard_protection_rate_pct": 100.0,
+  "avg_reschedule_latency_ms": 0.036
+}

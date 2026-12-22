@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>DAKER Gatekeeper — Human-in-the-Loop 운영·참가자 코파일럿</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --line: #cbd5e1; --soft: #f1f5f9; --brand: #1e3a5f; --brand-soft: #eff6ff;
+    --ok: #15803d; --ok-bg: #dcfce7;
+    --warn: #b45309; --warn-bg: #fef3c7;
+    --danger: #b91c1c; --danger-bg: #fee2e2;
+    --silent: #475569; --silent-bg: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.5; word-break: keep-all;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+  header {
+    background: var(--card); border: 1px solid var(--line); border-top: 5px solid var(--brand);
+    border-radius: 10px; padding: 22px 26px; margin-bottom: 18px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+  }
+  .kicker { font-size: 12px; font-weight: 700; color: var(--brand); letter-spacing: .04em; margin-bottom: 4px; }
+  h1 { font-size: 24px; font-weight: 800; }
+  .sub { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+  .mode-tabs { display: flex; gap: 8px; }
+  .mode-btn {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    padding: 9px 16px; border-radius: 8px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
+  .mode-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px;
+  }
+  .kpi {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
+  }
+  .kpi .v { font-size: 24px; font-weight: 800; color: var(--brand); }
+  .kpi .l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .reset-btn {
+    border: 1px solid var(--line); background: var(--soft); color: var(--ink);
+    padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+
+  .grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+  .list { display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px;
+  }
+  .card.locked { border-left: 4px solid var(--danger); }
+  .card-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .badge {
+    font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 5px;
+    letter-spacing: .02em;
+  }
+  .b-ACTION_PROPOSED { background: var(--brand-soft); color: var(--brand); }
+  .b-HOLD { background: var(--warn-bg); color: var(--warn); }
+  .b-NO_CHANGE, .b-SILENT { background: var(--silent-bg); color: var(--silent); }
+  .b-LOCK { background: var(--danger-bg); color: var(--danger); }
+  .b-APPROVED { background: var(--ok-bg); color: var(--ok); }
+  .b-REJECTED { background: var(--danger-bg); color: var(--danger); }
+  .meta { font-size: 12px; color: var(--muted); margin-left: auto; }
+  .card h3 { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+  .msg { font-size: 13.5px; color: #1e293b; background: var(--soft); padding: 9px 11px; border-radius: 7px; margin-bottom: 8px; }
+  .reason { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+  .evidence { font-size: 12px; color: var(--brand); background: var(--brand-soft); padding: 7px 10px; border-radius: 6px; margin-bottom: 8px; }
+  .draft { font-size: 13px; border: 1px dashed #94a3b8; padding: 8px 10px; border-radius: 6px; background: #fff; margin-bottom: 10px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    padding: 7px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .btn.danger { background: #fff; color: var(--danger); border-color: #fca5a5; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 16px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px;
+  }
+  .panel h2 { font-size: 14.5px; font-weight: 800; color: var(--brand); margin-bottom: 10px; }
+  .log-item {
+    font-size: 12.5px; padding: 8px 0; border-bottom: 1px solid #e2e8f0;
+  }
+  .log-item:last-child { border-bottom: none; }
+  .policy-list { padding-left: 18px; font-size: 12.5px; color: var(--muted); }
+  .policy-list li { margin-bottom: 5px; }
+  .empty { text-align: center; padding: 28px; color: var(--muted); font-size: 13.5px; }
+  .reject-box { display: flex; gap: 6px; margin-top: 8px; width: 100%; }
+  .reject-box input {
+    flex: 1; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 12.5px;
+  }
+  .tone-pill {
+    display: inline-block; font-size: 11.5px; font-weight: 700; padding: 3px 9px;
+    border-radius: 999px; background: var(--brand-soft); color: var(--brand); margin-bottom: 8px;
+  }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker">DAKER 월간 해커톤: HUMAN IN THE LOOP · INTERACTIVE PROTOTYPE</div>
+      <h1>DAKER Gatekeeper</h1>
+      <p class="sub">“기본은 침묵, 계산은 코드로, 중요한 변경은 사람 승인 후 반영” — PulseRoute 4계층 HITL 엔진 이식 데모</p>
+    </div>
+    <div class="mode-tabs">
+      <button class="mode-btn active" data-role="operator">운영진 큐</button>
+      <button class="mode-btn" data-role="participant">참가자 알림</button>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="v" id="k-suppressed">0%</div><div class="l">불필요 알림 억제율 (SILENT+NO_CHANGE)</div></div>
+    <div class="kpi"><div class="v" id="k-pending">0</div><div class="l">승인 대기 (ACTION_PROPOSED · HOLD)</div></div>
+    <div class="kpi"><div class="v" id="k-done">0</div><div class="l">사람이 확정/거절한 건수</div></div>
+    <div class="kpi"><div class="v" id="k-guard">100%</div><div class="l">코드 불변식 잠금 (중요 액션 자동 실행 차단)</div></div>
+  </section>
+
+  <div class="toolbar">
+    <div class="filters">
+      <button class="chip active" data-filter="ALL">전체</button>
+      <button class="chip" data-filter="ACTION_PROPOSED">승인 필요 (ACTION_PROPOSED)</button>
+      <button class="chip" data-filter="HOLD">보류 (HOLD)</button>
+      <button class="chip" data-filter="NO_CHANGE">변경 없음 (NO_CHANGE)</button>
+      <button class="chip" data-filter="SILENT">침묵 (SILENT)</button>
+    </div>
+    <button class="reset-btn" id="exportBtn" style="margin-right:6px">trace.json 내보내기</button>
+    <button class="reset-btn" id="resetBtn">데모 초기화</button>
+  </div>
+
+  <section class="panel" style="margin-bottom:14px">
+    <h2>실시간 분류 체험 (직접 문장 입력 → 4단 HITL 판정)</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="liveInput" type="text" placeholder="예: 제출 마감 연장 가능할까요? / 오늘 커피 뭐 마시지 ㅋㅋ / 점수 재채점 요청합니다"
+        style="flex:1;min-width:240px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px"/>
+      <button class="btn primary" id="classifyBtn">판정 후 큐에 추가</button>
+    </div>
+  </section>
+
+  <main class="grid">
+    <section class="list" id="eventList"></section>
+
+    <aside class="side">
+      <div class="panel">
+        <h2>피드백 학습 상태 (action_history)</h2>
+        <div class="tone-pill" id="toneStatus">기본 응답 톤: 친절·상세형</div>
+        <p style="font-size:12.5px;color:#475569">거절 사유를 입력하면 다음 답변 초안 톤과 기준이 즉시 반영돼요. (예: “간단히”, “근거”, “규정”)</p>
+      </div>
+      <div class="panel">
+        <h2>코드 안전 불변식 (policy.py)</h2>
+        <ul class="policy-list">
+          <li><strong>마감 시각 변경 · 공지 게시 · 점수 정정 · 실격 처리</strong>는 판단 모델 확률이 0.99여도 자동 실행 차단</li>
+          <li>파일 포맷·제출 횟수·점수 산식은 LLM이 아닌 <strong>결정론 코드</strong>가 계산</li>
+          <li>승인된 모든 변경은 <strong>즉시 되돌리기(undo)</strong> 가능</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h2>감사 로그 (Trace History)</h2>
+        <div id="auditLog"><div class="empty">아직 처리한 이력이 없어요.</div></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>PulseRoute (하루) 오픈소스 아키텍처 기반 · https://github.com/atozuser0224/pulseroute</footer>
+</div>
+
+<script>
+const INITIAL_EVENTS = [
+  {
+    id: 'ev1', role: 'operator', type: 'ACTION_PROPOSED', prob: 0.98, latency: 412, locked: true,
+    lockReason: '마감 시각 변경 (자동 실행 금지)',
+    title: '제출 마감 24시간 연장 공지 요청',
+    sender: '대회 운영채널 · 팀장', time: '09:14',
+    text: '서버 업로드 장애 문의가 40건 넘었어요. 마감 시각을 내일 20:00으로 연장 공지 올릴까요?',
+    reason: '참가자 전원에게 영향을 주는 마감 변경 건 → 승인 대기',
+    evidence: '근거: 최근 1시간 업로드 실패 로그 43건 / 대회 규정 제7조(일정 변경 공지 절차)',
+    draftBase: '안녕하세요, 업로드 지연 현상으로 제출 마감을 2027년 1월 4일 20:00으로 24시간 연장합니다.',
+    draftShort: '업로드 지연으로 마감을 1/4(일) 20:00으로 24시간 연장합니다.',
+    status: 'PENDING', rejectReason: ''
+  },
+  {
+    id: 'ev2', role: 'operator', type: 'ACTION_PROPOSED', prob: 0.94, latency: 389, locked: true,
+    lockReason: '점수 정정 · 재평가 (자동 실행 금지)',
+    title: '평가 스크립트 결측치 처리 이의 제기',
+    sender: '참가자 김민수', time: '09:28',
+    text: '제출 CSV 컬럼 순서를 바꿨더니 0점 처리됐습니다. 재채점 가능한지 확인 부탁드립니다.',
+    reason: '공정성·리더보드 점수에 직접 영향 → 운영진 판단 필수',
+    evidence: '근거: submission_id=sub_8921 / 평가 스크립트 헤더 매핑 누락 확인됨',
+    draftBase: '확인 결과 헤더 매핑 이슈가 확인되어 운영진 승인 후 동일 제출본으로 재채점을 진행하겠습니다.',
+    draftShort: '헤더 매핑 이슈 확인 → 승인 후 재채점 진행 예정입니다.',
+    status: 'PENDING', rejectReason: ''
+  },
+  {
+    id: 'ev3', role: 'operator', type: 'HOLD', prob: 0.87, latency: 445, locked: false,
+    title: '팀원 초대 오류 문의 (정보 부족)',
+    sender: '참가자 이서연', time: '09:40',
+    text: '팀원 초대가 안 돼요. 빨리 해결해 주세요.',
+    reason: '팀명·초대 이메일·오류 화면이 없어 임의 조치 불가 → 보류 및 확인 질문 초안',
+    evidence: '근거: 계정 조회 결과 소속 팀 2개 후보 존재, 단정 불가',
+    draftBase: '도움을 드리기 위해 팀명과 초대하려는 이메일, 보이는 오류 메시지를 알려주시겠어요?',
+    draftShort: '팀명·초대 이메일·오류 메시지를 알려주세요.',
+    status: 'PENDING', rejectReason: ''
+  },
+  {
+    id: 'ev4', role: 'operator', type: 'NO_CHANGE', prob: 0.96, latency: 298, locked: false,
+    title: '이미 FAQ에 안내된 상금 세금 문의',
+    sender: '참가자 박지훈', time: '09:52',
+    text: '제세공과금 제외하고 입금되나요?',
+    reason: '규정 FAQ #4에 이미 명시된 질문 — 운영 정책 변경 없음',
+    evidence: '근거: 대회 규정 FAQ #4 (제세공과금 4.4% 공제 후 지급)',
+    draftBase: '개입 없음 (자동 FAQ 링크 안내만 권장)',
+    draftShort: '개입 없음',
+    status: 'AUTO_LOGGED', rejectReason: ''
+  },
+  {
+    id: 'ev5', role: 'operator', type: 'SILENT', prob: 0.99, latency: 241, locked: false,
+    title: '토론 게시판 잡담 글',
+    sender: '익명 참가자', time: '10:03',
+    text: '오늘 밤샘 각이네요 다들 화이팅 ㅋㅋㅋ 커피 추천 좀',
+    reason: '대회 운영·규정과 무관한 일반 대화 → 알림 억제 및 조용히 기록',
+    evidence: '근거: intent=CHATTER (0.99), directed_to_ops=0.02',
+    draftBase: '', draftShort: '', status: 'AUTO_LOGGED', rejectReason: ''
+  },
+  {
+    id: 'ev6', role: 'participant', type: 'ACTION_PROPOSED', prob: 0.97, latency: 405, locked: true,
+    lockReason: '제출본 교체 승인 필요',
+    title: '내 제출 파일 포맷 경고 감지',
+    sender: 'DAKER 제출 검증기', time: '10:15',
+    text: '방금 올린 final.zip 안에 README.md가 빠졌어요. 이전 정상 제출본(#4)으로 유지할지 보완할지 선택하세요.',
+    reason: '최종 심사본 교체는 실수 방지를 위해 본인 승인 필수',
+    evidence: '근거: 제출 체크리스트 필수 항목 1건 누락 (README.md)',
+    draftBase: 'README.md를 포함한 새 파일로 교체 제출하거나 이전 #4 제출본을 유지하세요.',
+    draftShort: 'README.md 누락 — 교체 제출 또는 #4 유지 선택.',
+    status: 'PENDING', rejectReason: ''
+  },
+  {
+    id: 'ev7', role: 'participant', type: 'HOLD', prob: 0.85, latency: 430, locked: false,
+    title: '팀원 역할 변경 요청 확인',
+    sender: '팀원 최유진', time: '10:27',
+    text: '내일 발표 자료는 내가 먼저 초안 올릴까?',
+    reason: '마감 시각·범위가 불명확 → 일정 확정 보류, 확인 질문 준비',
+    evidence: '근거: 팀 일정표에 발표 자료 마감 미지정',
+    draftBase: '좋아요! 오늘 몇 시까지 초안 올릴지랑 담당 페이지 알려줄 수 있어?',
+    draftShort: '초안 업로드 시각이랑 담당 페이지 알려줘!',
+    status: 'PENDING', rejectReason: ''
+  },
+  {
+    id: 'ev8', role: 'participant', type: 'NO_CHANGE', prob: 0.95, latency: 310, locked: false,
+    title: '이미 확인한 공지 재알림',
+    sender: '대회 알림봇', time: '10:35',
+    text: '1차 기획 마감은 1월 3일 23:59입니다.',
+    reason: '이미 캘린더에 등록된 동일 마감 시각 → 중복 알림 억제',
+    evidence: '근거: 등록 일정 blk_deadline 과 100% 일치',
+    draftBase: '', draftShort: '', status: 'AUTO_LOGGED', rejectReason: ''
+  },
+  {
+    id: 'ev9', role: 'participant', type: 'SILENT', prob: 0.98, latency: 255, locked: false,
+    title: '무관한 타 대회 홍보 댓글',
+    sender: '커뮤니티 알림', time: '10:42',
+    text: '다른 종목 대회 팀원 구해요~ 선착순 2명',
+    reason: '현재 참가 대회와 무관 → 침묵 처리',
+    evidence: '근거: intent=NOISE (0.98), directed_to_user=0.05',
+    draftBase: '', draftShort: '', status: 'AUTO_LOGGED', rejectReason: ''
+  }
+];
+
+let state = {
+  role: 'operator',
+  filter: 'ALL',
+  shortTone: false,
+  events: JSON.parse(JSON.stringify(INITIAL_EVENTS)),
+  logs: [],
+  openRejectId: null
+};
+
+function render() {
+  const roleEvents = state.events.filter(e => e.role === state.role);
+  const suppressed = roleEvents.filter(e => e.type === 'SILENT' || e.type === 'NO_CHANGE').length;
+  const pending = roleEvents.filter(e => e.status === 'PENDING').length;
+  const done = roleEvents.filter(e => e.status === 'APPROVED' || e.status === 'REJECTED').length;
+
+  document.getElementById('k-suppressed').textContent =
+    roleEvents.length ? Math.round((suppressed / roleEvents.length) * 100) + '%' : '0%';
+  document.getElementById('k-pending').textContent = pending;
+  document.getElementById('k-done').textContent = done;
+  document.getElementById('toneStatus').textContent =
+    state.shortTone ? '학습된 응답 톤: 핵심·간결형 (거절 피드백 반영됨)' : '기본 응답 톤: 친절·상세형';
+
+  const visible = roleEvents.filter(e => state.filter === 'ALL' || e.type === state.filter);
+  const listEl = document.getElementById('eventList');
+  if (!visible.length) {
+    listEl.innerHTML = '<div class="card empty">조건에 맞는 이벤트가 없어요.</div>';
+  } else {
+    listEl.innerHTML = visible.map(e => {
+      const draftText = state.shortTone ? e.draftShort : e.draftBase;
+      const canAct = (e.type === 'ACTION_PROPOSED' || e.type === 'HOLD');
+      return `
+        <article class="card ${e.locked ? 'locked' : ''}">
+          <div class="card-top">
+            <span class="badge b-${e.type}">${e.type}</span>
+            ${e.locked ? `<span class="badge b-LOCK">🔒 ${e.lockReason}</span>` : ''}
+            ${e.status === 'APPROVED' ? '<span class="badge b-APPROVED">승인됨</span>' : ''}
+            ${e.status === 'REJECTED' ? '<span class="badge b-REJECTED">거절됨</span>' : ''}
+            <span class="meta">${e.sender} · ${e.time} · p=${e.prob.toFixed(2)} · ${e.latency}ms</span>
+          </div>
+          <h3>${e.title}</h3>
+          <div class="msg">${e.text}</div>
+          <div class="reason">판단: ${e.reason}</div>
+          <div class="evidence">${e.evidence}</div>
+          ${draftText ? `<div class="draft"><strong>제안 초안:</strong> ${draftText}</div>` : ''}
+          ${e.rejectReason ? `<div class="reason" style="color:#b91c1c">거절 사유 기록됨: ${e.rejectReason}</div>` : ''}
+          <div class="actions">
+            ${canAct && e.status === 'PENDING' ? `
+              <button class="btn primary" onclick="approve('${e.id}')">승인</button>
+              <button class="btn danger" onclick="toggleReject('${e.id}')">거절 (사유 기록)</button>
+            ` : ''}
+            ${(e.status === 'APPROVED' || e.status === 'REJECTED') ? `
+              <button class="btn" onclick="undo('${e.id}')">↩ 되돌리기 (Undo)</button>
+            ` : ''}
+            ${!canAct ? `<span style="font-size:12px;color:#64748b">알림 없이 내부 trace로만 기록됨</span>` : ''}
+          </div>
+          ${state.openRejectId === e.id ? `
+            <div class="reject-box">
+              <input id="rej-${e.id}" type="text" placeholder="거절 사유 입력 (예: 너무 길어, 간단히 써줘)" />
+              <button class="btn danger" onclick="confirmReject('${e.id}')">기록</button>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }).join('');
+  }
+
+  const logEl = document.getElementById('auditLog');
+  if (!state.logs.length) {
+    logEl.innerHTML = '<div class="empty">아직 처리한 이력이 없어요.</div>';
+  } else {
+    logEl.innerHTML = state.logs.slice(0, 8).map(l =>
+      `<div class="log-item"><strong>[${l.action}]</strong> ${l.title}<br/><span style="color:#64748b">${l.detail}</span></div>`
+    ).join('');
+  }
+}
+
+window.approve = (id) => {
+  const ev = state.events.find(e => e.id === id);
+  if (!ev) return;
+  ev.status = 'APPROVED';
+  state.openRejectId = null;
+  state.logs.unshift({ action: 'APPROVED', title: ev.title, detail: new Date().toLocaleTimeString('ko-KR') + ' · 사람 승인으로 반영 (undo 가능)' });
+  render();
+};
+
+window.toggleReject = (id) => {
+  state.openRejectId = state.openRejectId === id ? null : id;
+  render();
+};
+
+window.confirmReject = (id) => {
+  const ev = state.events.find(e => e.id === id);
+  if (!ev) return;
+  const input = document.getElementById('rej-' + id);
+  const reason = (input && input.value.trim()) || '너무 길어, 핵심만 간단히 작성';
+  ev.status = 'REJECTED';
+  ev.rejectReason = reason;
+  state.openRejectId = null;
+  if (/간단|짧|핵심|길/.test(reason)) state.shortTone = true;
+  state.logs.unshift({ action: 'REJECTED', title: ev.title, detail: `사유: "${reason}" → 다음 초안 톤 즉시 반영` });
+  render();
+};
+
+window.undo = (id) => {
+  const ev = state.events.find(e => e.id === id);
+  if (!ev) return;
+  ev.status = 'PENDING';
+  ev.rejectReason = '';
+  state.logs.unshift({ action: 'UNDO', title: ev.title, detail: '이전 승인 대기 상태로 복원 완료' });
+  render();
+};
+
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.role = btn.dataset.role;
+    state.openRejectId = null;
+    render();
+  });
+});
+
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    state.filter = chip.dataset.filter;
+    render();
+  });
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  state.events = JSON.parse(JSON.stringify(INITIAL_EVENTS));
+  state.logs = [];
+  state.shortTone = false;
+  state.openRejectId = null;
+  render();
+});
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const payload = {
+    exported_at: new Date().toISOString(),
+    role: state.role,
+    short_tone_learned: state.shortTone,
+    audit_logs: state.logs,
+    decisions: state.events.map(e => ({
+      id: e.id, role: e.role, type: e.type, status: e.status,
+      locked: e.locked, prob: e.prob, latency_ms: e.latency,
+      reject_reason: e.rejectReason
+    }))
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'daker_hitl_trace.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+document.getElementById('classifyBtn').addEventListener('click', () => {
+  const input = document.getElementById('liveInput');
+  const text = (input.value || '').trim();
+  if (!text) return;
+  let type = 'HOLD', locked = false, lockReason = '', prob = 0.84, reason = '세부 정보(시간·팀명·근거) 확인이 필요해 임의 조치 대신 질문 초안을 만듭니다.';
+  if (/마감|연장|공지|점수|재채점|실격|규정/.test(text)) {
+    type = 'ACTION_PROPOSED'; locked = true; lockReason = '정책 불변식 잠금 (승인 필수)'; prob = 0.96;
+    reason = '중요 규정·마감·점수 영향 요청 → 코드 불변식으로 무조건 승인 대기로 고정';
+  } else if (/ㅋㅋ|ㅎㅎ|커피|배고|화이팅|잠와/.test(text)) {
+    type = 'SILENT'; prob = 0.98;
+    reason = '일반 잡담/감상 → 알림 억제 및 내부 기록만 유지';
+  } else if (/이미|faq|세금|일정\s*언제|마감\s*언제/i.test(text)) {
+    type = 'NO_CHANGE'; prob = 0.93;
+    reason = '기존 공지/FAQ와 동일 → 중복 개입 없음';
+  }
+  state.events.unshift({
+    id: 'live_' + Date.now(), role: state.role, type, prob, latency: 360 + Math.floor(Math.random() * 140),
+    locked, lockReason, title: '실시간 입력 판정: ' + text.slice(0, 26),
+    sender: '심사위원 체험 입력', time: new Date().toTimeString().slice(0, 5),
+    text, reason, evidence: '근거: 클라이언트 경량 규칙/정책 시뮬레이션 (실서버는 sionic-ai/jev-omni 호출)',
+    draftBase: type === 'SILENT' || type === 'NO_CHANGE' ? '' : '확인 후 근거를 포함해 회신드리겠습니다.',
+    draftShort: type === 'SILENT' || type === 'NO_CHANGE' ? '' : '확인 후 간단히 회신드릴게요.',
+    status: (type === 'ACTION_PROPOSED' || type === 'HOLD') ? 'PENDING' : 'AUTO_LOGGED',
+    rejectReason: ''
+  });
+  state.logs.unshift({ action: type, title: text.slice(0, 26), detail: locked ? '불변식 잠금 → 승인 대기' : '실시간 분류 완료' });
+  input.value = '';
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
